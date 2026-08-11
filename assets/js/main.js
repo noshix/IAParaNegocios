@@ -28,28 +28,29 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  const currentPath = window.location.pathname.endsWith("/")
-    ? `${window.location.pathname}index.html`
-    : window.location.pathname;
+  const normalizePublicPath = (pathname) => pathname
+    .replace(/\/index(?:\.html)?$/, "/")
+    .replace(/\.html$/, "");
+  const currentPath = normalizePublicPath(window.location.pathname);
   const articleSections = {
-    "/artigos/automacoes-para-mei.html": "/automacao.html",
-    "/artigos/automatizar-atendimento-whatsapp-ia.html": "/whatsapp-ia.html",
-    "/artigos/chatgpt-para-mei.html": "/comece-aqui.html",
-    "/artigos/chatgpt-pequena-empresa.html": "/comece-aqui.html",
-    "/artigos/melhores-ferramentas-ia-pequenas-empresas.html": "/ferramentas.html",
-    "/artigos/prompts-responder-clientes.html": "/vendas.html"
+    "/artigos/automacoes-para-mei": "/automacao",
+    "/artigos/automatizar-atendimento-whatsapp-ia": "/whatsapp-ia",
+    "/artigos/chatgpt-para-mei": "/comece-aqui",
+    "/artigos/chatgpt-pequena-empresa": "/comece-aqui",
+    "/artigos/melhores-ferramentas-ia-pequenas-empresas": "/ferramentas",
+    "/artigos/prompts-responder-clientes": "/vendas"
   };
   const activePath = currentPath.startsWith("/ia-para/")
-    ? "/ia-para-negocios.html"
+    ? "/ia-para-negocios"
     : articleSections[currentPath] || currentPath;
 
   document.querySelectorAll(".nav-links a, .mobile-nav a, .footer-grid a").forEach((link) => {
-    if (new URL(link.href, window.location.href).pathname === activePath) {
+    if (normalizePublicPath(new URL(link.href, window.location.href).pathname) === activePath) {
       link.setAttribute("aria-current", "page");
     }
   });
 
-  if (currentPath.endsWith("/index.html")) {
+  if (currentPath === "/") {
     document.querySelectorAll(".brand").forEach((link) => link.setAttribute("aria-current", "page"));
   }
 

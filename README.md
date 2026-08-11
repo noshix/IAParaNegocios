@@ -26,6 +26,8 @@ python -m http.server 8000
 
 Abra `http://localhost:8000/`. Antes de enviar mudanças, verifique desktop, mobile, console, formulário, links internos e metadados afetados.
 
+Os arquivos físicos continuam usando a extensão `.html`, mas as URLs públicas oficiais não usam extensão, como `/contato` e `/artigos/automatizar-atendimento-whatsapp-ia`. O servidor simples do Python não reproduz a normalização do Cloudflare Pages; para testes locais, acesse os arquivos `.html` diretamente ou use o preview do Cloudflare para validar as rotas finais.
+
 ## Deploy no Cloudflare Pages
 
 Conecte o projeto Pages ao repositório GitHub `noshix/IAParaNegocios` e use `main` como branch de produção. O site não usa framework:
@@ -36,6 +38,8 @@ Conecte o projeto Pages ao repositório GitHub `noshix/IAParaNegocios` e use `ma
 - Root directory: raiz padrão do repositório.
 
 Cada push aceito em `main` deve gerar o deploy de produção; outras branches podem gerar previews. Depois do primeiro deploy, associe o domínio `iaparanegocios.shop` e valide SSL, página 404, canonical, sitemap e formulário. Consulte a [documentação oficial para HTML estático](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/).
+
+O Cloudflare Pages normaliza automaticamente os arquivos `.html` para URLs públicas sem extensão. Não adicione `_redirects` apenas para repetir esse comportamento.
 
 ## Configuração pública
 
