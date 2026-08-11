@@ -1,4 +1,25 @@
 {
+  "automacao": {
+    "id": "automacao",
+    "name": "Automação",
+    "url": "/automacao"
+  },
+  "comece-aqui": {
+    "id": "comece-aqui",
+    "name": "Comece aqui",
+    "url": "/comece-aqui"
+  },
+  "ferramentas": {
+    "id": "ferramentas",
+    "name": "Ferramentas",
+    "url": "/ferramentas"
+  },
+  "vendas": {
+    "id": "vendas",
+    "name": "Vendas",
+    "breadcrumbName": "IA para Vendas",
+    "url": "/vendas"
+  },
   "whatsapp-ia": {
     "id": "whatsapp-ia",
     "name": "WhatsApp + IA",

@@ -2,13 +2,13 @@
 
 ## Arquitetura escolhida
 
-A V2.1A usa Eleventy 3.1.6, Nunjucks, Markdown com YAML front matter e dados JSON. O gerador existe em paralelo ao HTML estático legado: nesta fase, apenas um artigo é produzido por templates. CSS, JavaScript, favicon, conteúdo e aparência permanecem os mesmos.
+A V2.1A–V2.1B usa Eleventy 3.1.6, Nunjucks, Markdown com YAML front matter e dados JSON. O gerador existe em paralelo ao HTML estático legado: nesta fase, os seis artigos existentes são produzidos pelo mesmo conjunto de templates. CSS, JavaScript, favicon, conteúdo e aparência permanecem os mesmos.
 
 O projeto requer Node 22. A versão de referência está em `.node-version`, e `package-lock.json` deve permanecer versionado para builds reproduzíveis.
 
 ## Comandos
 
-- `npm install`: instala as dependências de desenvolvimento.
+- `npm ci`: instala exatamente as dependências registradas no lockfile.
 - `npm run dev`: inicia o servidor de desenvolvimento do Eleventy.
 - `npm run build`: valida conteúdo, gera `_site/` e valida a saída.
 - `npm run validate`: repete as validações sobre conteúdo e saída existente.
@@ -35,7 +35,7 @@ O Markdown e os templates são fontes editáveis. `_site/` é apenas artefato ge
 
 ## Como adicionar um artigo
 
-Durante o piloto, não adicionar novos artigos sem ampliar formalmente o escopo. Quando a próxima migração for aprovada:
+Os seis artigos existentes já seguem este fluxo. Não adicionar novos artigos sem ampliar formalmente o escopo. Quando uma nova publicação for aprovada:
 
 1. criar o Markdown em `src/content/articles/`;
 2. preencher todos os campos obrigatórios do front matter;
@@ -53,14 +53,14 @@ As diferenças intencionais são somente formatação/whitespace do HTML gerado 
 
 ## Limitações atuais
 
-- somente um artigo é gerado;
+- somente os seis artigos existentes são gerados;
 - links para páginas `legacy` são validados contra `routes.json`, mas essas páginas não são servidas pelo `npm run dev` enquanto não forem migradas ou copiadas para `_site/`;
 - home, categorias, páginas institucionais, segmentos, sitemap e robots ainda são legados;
 - o build de `_site/` não é usado pelo Cloudflare Pages;
 - não existe busca, CMS, imagens editoriais ou pipeline de CSS;
 - o servidor local do Eleventy não substitui a validação final da normalização de URLs no preview da Cloudflare;
-- os demais artigos continuam com dívida editorial e sem datas comprovadas.
+- os artigos continuam com dívida editorial e sem datas comprovadas.
 
 ## Próximos passos possíveis
 
-Após aprovação do piloto, migrar os outros cinco artigos mantendo o mesmo contrato, executar comparação individual e somente então estudar categorias e cards automáticos. A troca do output do Cloudflare deve ocorrer apenas quando `_site/` reproduzir todo o inventário público e todas as validações estiverem aprovadas.
+Após aprovação dos seis artigos, estudar a migração incremental das páginas de categoria e dos cards automáticos. A troca do output do Cloudflare deve ocorrer apenas quando `_site/` reproduzir todo o inventário público e todas as validações estiverem aprovadas.

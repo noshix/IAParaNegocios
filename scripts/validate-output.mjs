@@ -1,13 +1,14 @@
-import { readFile, stat } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 
 const root = process.cwd();
 const siteUrl = "https://iaparanegocios.shop";
-const publicUrl = "/artigos/automatizar-atendimento-whatsapp-ia";
-const outputPath = path.join(root, "_site", "artigos", "automatizar-atendimento-whatsapp-ia.html");
-const legacyPath = path.join(root, "artigos", "automatizar-atendimento-whatsapp-ia.html");
 const errors = [];
+
+function pageError(publicUrl, message) {
+  errors.push(`${publicUrl}: ${message}`);
+}
 
 function decodeHtml(value) {
   const named = { amp: "&", quot: "\"", apos: "'", lt: "<", gt: ">", nbsp: " " };
@@ -57,51 +58,96 @@ function articleText(html) {
   return plainText(html.match(/<article\b[^>]*class=["'][^"']*\bprose\b[^"']*["'][^>]*>([\s\S]*?)<\/article>/i)?.[1] ?? "");
 }
 
-function jsonLd(html) {
+function parseJsonLd(html, publicUrl, source) {
   return [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
     .map((match, index) => {
       try {
         return JSON.parse(match[1]);
       } catch (error) {
-        errors.push(`JSON-LD ${index + 1} inválido: ${error.message}`);
+        pageError(publicUrl, `JSON-LD ${index + 1} inválido em ${source}: ${error.message}`);
         return null;
       }
     })
     .filter(Boolean);
 }
 
-function normalizeInternalHref(href) {
-  if (!href || /^(?:mailto:|tel:|javascript:)/i.test(href)) return null;
+function normalizeHref(href, publicUrl) {
+  if (!href || /^javascript:/i.test(href)) return null;
+  if (/^(?:mailto:|tel:)/i.test(href)) return href;
   const resolved = new URL(href, `${siteUrl}${publicUrl}`);
-  if (resolved.origin !== siteUrl) return null;
+  if (resolved.origin !== siteUrl) return resolved.href;
   const pathname = resolved.pathname.replace(/\/index(?:\.html)?$/, "/").replace(/\.html$/, "");
-  return `${pathname}${resolved.hash}`;
+  return `${pathname}${resolved.search}${resolved.hash}`;
 }
 
-function internalLinks(html) {
+function linkDetails(html, publicUrl, kind) {
   return (html.match(/<a\b[^>]*>/gi) ?? [])
-    .map((tag) => normalizeInternalHref(attribute(tag, "href")))
+    .map((tag) => {
+      const href = attribute(tag, "href");
+      if (!href) return null;
+      const normalized = normalizeHref(href, publicUrl);
+      const isInternal = normalized?.startsWith("/");
+      if ((kind === "internal" && !isInternal) || (kind === "external" && isInternal)) return null;
+      return {
+        href: normalized,
+        rel: attribute(tag, "rel"),
+        target: attribute(tag, "target")
+      };
+    })
     .filter(Boolean)
-    .sort();
+    .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
 }
 
-function breadcrumb(html) {
+function breadcrumb(html, publicUrl) {
   const nav = html.match(/<nav\b[^>]*aria-label=["']Breadcrumb["'][^>]*>([\s\S]*?)<\/nav>/i)?.[1] ?? "";
   return [...nav.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((match) => {
     const linkTag = match[1].match(/<a\b[^>]*>/i)?.[0];
     return {
       label: plainText(match[1]),
-      url: linkTag ? normalizeInternalHref(attribute(linkTag, "href")) : null
+      url: linkTag ? normalizeHref(attribute(linkTag, "href"), publicUrl) : null
     };
   });
 }
 
-function essentialSchema(html) {
-  const schemas = jsonLd(html);
+function ctas(html, publicUrl) {
+  return [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)]
+    .map((match) => {
+      const tag = `<a${match[1]}>`;
+      const classes = (attribute(tag, "class") ?? "").split(/\s+/).filter(Boolean);
+      if (!classes.includes("btn")) return null;
+      return {
+        classes: classes.sort(),
+        href: normalizeHref(attribute(tag, "href"), publicUrl),
+        text: plainText(match[2])
+      };
+    })
+    .filter(Boolean);
+}
+
+function structureSignature(html) {
+  const classes = {};
+  for (const tag of html.match(/<[a-z][^>]*>/gi) ?? []) {
+    for (const className of (attribute(tag, "class") ?? "").split(/\s+/).filter(Boolean)) {
+      classes[className] = (classes[className] ?? 0) + 1;
+    }
+  }
+  return {
+    classes: Object.fromEntries(Object.entries(classes).sort(([a], [b]) => a.localeCompare(b))),
+    elements: {
+      article: (html.match(/<article\b/gi) ?? []).length,
+      aside: (html.match(/<aside\b/gi) ?? []).length,
+      footer: (html.match(/<footer\b/gi) ?? []).length,
+      header: (html.match(/<header\b/gi) ?? []).length,
+      main: (html.match(/<main\b/gi) ?? []).length
+    }
+  };
+}
+
+function essentialSchema(schemas, publicUrl, source) {
   const article = schemas.find((schema) => schema["@type"] === "Article");
   const breadcrumbList = schemas.find((schema) => schema["@type"] === "BreadcrumbList");
-  if (!article) errors.push("Article schema ausente");
-  if (!breadcrumbList) errors.push("BreadcrumbList schema ausente");
+  if (!article) pageError(publicUrl, `Article schema ausente em ${source}`);
+  if (!breadcrumbList) pageError(publicUrl, `BreadcrumbList schema ausente em ${source}`);
   return {
     article: article && {
       type: article["@type"],
@@ -115,36 +161,10 @@ function essentialSchema(html) {
   };
 }
 
-function compare(label, legacyValue, generatedValue) {
+function compare(publicUrl, label, legacyValue, generatedValue) {
   if (JSON.stringify(legacyValue) !== JSON.stringify(generatedValue)) {
-    errors.push(`${label} diverge do legado`);
+    pageError(publicUrl, `${label} diverge do legado`);
   }
-}
-
-const [generated, legacy] = await Promise.all([
-  readFile(outputPath, "utf8"),
-  readFile(legacyPath, "utf8")
-]);
-
-const expectedCanonical = `${siteUrl}${publicUrl}`;
-const generatedCanonical = canonical(generated);
-const h1Count = (generated.match(/<h1\b/gi) ?? []).length;
-
-if (generatedCanonical !== expectedCanonical) errors.push(`Canonical incorreto (${generatedCanonical})`);
-if (generatedCanonical?.includes(".html")) errors.push("Canonical contém .html");
-if (h1Count !== 1) errors.push(`Quantidade de H1 inválida (${h1Count})`);
-
-for (const tag of generated.match(/<a\b[^>]*>/gi) ?? []) {
-  const href = attribute(tag, "href");
-  if (href && !/^https?:\/\//i.test(href) && href.split(/[?#]/)[0].endsWith(".html")) {
-    errors.push(`Link público contém .html (${href})`);
-  }
-}
-
-const outputSchemas = jsonLd(generated);
-const articleSchema = outputSchemas.find((schema) => schema["@type"] === "Article");
-if (articleSchema?.datePublished || articleSchema?.dateModified) {
-  errors.push("Article schema legacy-undated não pode conter datas");
 }
 
 const routeData = JSON.parse(await readFile(path.join(root, "src", "_data", "routes.json"), "utf8"));
@@ -153,39 +173,90 @@ const duplicateRoutes = routeData.map((route) => route.publicUrl).filter(Boolean
 if (duplicateRoutes.length) errors.push(`Rota duplicada (${[...new Set(duplicateRoutes)].join(", ")})`);
 
 const knownRoutes = new Set(routeData.map((route) => route.publicUrl).filter(Boolean));
-for (const tag of generated.match(/<a\b[^>]*>/gi) ?? []) {
-  const href = attribute(tag, "href");
-  if (!href || /^(?:mailto:|tel:|javascript:)/i.test(href)) continue;
-  const resolved = new URL(href, `${siteUrl}${publicUrl}`);
-  if (resolved.origin !== siteUrl) continue;
-  const pathname = resolved.pathname.replace(/\/index(?:\.html)?$/, "/").replace(/\.html$/, "");
-  if (!knownRoutes.has(pathname)) errors.push(`Link interno aponta para rota não inventariada (${href})`);
-  if (resolved.hash && pathname === publicUrl) {
-    const id = decodeURIComponent(resolved.hash.slice(1)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    if (!new RegExp(`\\bid=["']${id}["']`, "i").test(generated)) {
-      errors.push(`Âncora interna inexistente (${href})`);
+const articleRoutes = routeData.filter((route) => route.type === "article" && route.source === "eleventy");
+const generatedArticleFiles = (await readdir(path.join(root, "_site", "artigos")))
+  .filter((file) => file.endsWith(".html"))
+  .sort();
+const expectedArticleFiles = articleRoutes.map((route) => path.basename(route.outputFile)).sort();
+if (JSON.stringify(generatedArticleFiles) !== JSON.stringify(expectedArticleFiles)) {
+  errors.push(`Conjunto de artigos em _site diverge das rotas Eleventy: ${generatedArticleFiles.join(", ")}`);
+}
+
+const assetReferences = new Set();
+
+for (const route of articleRoutes) {
+  const publicUrl = route.publicUrl;
+  const outputPath = path.join(root, "_site", route.outputFile);
+  const legacyPath = path.join(root, route.outputFile);
+  let generated;
+  let legacy;
+  try {
+    [generated, legacy] = await Promise.all([
+      readFile(outputPath, "utf8"),
+      readFile(legacyPath, "utf8")
+    ]);
+  } catch (error) {
+    pageError(publicUrl, `arquivo gerado ou baseline ausente (${error.message})`);
+    continue;
+  }
+
+  const expectedCanonical = `${siteUrl}${publicUrl}`;
+  const generatedCanonical = canonical(generated);
+  const h1Count = (generated.match(/<h1\b/gi) ?? []).length;
+  const generatedSchemas = parseJsonLd(generated, publicUrl, "gerado");
+  const legacySchemas = parseJsonLd(legacy, publicUrl, "legado");
+  const articleSchema = generatedSchemas.find((schema) => schema["@type"] === "Article");
+
+  if (generatedCanonical !== expectedCanonical) pageError(publicUrl, `canonical incorreto (${generatedCanonical})`);
+  if (generatedCanonical?.includes(".html")) pageError(publicUrl, "canonical contém .html");
+  if (h1Count !== 1) pageError(publicUrl, `quantidade de H1 inválida (${h1Count})`);
+  if (articleSchema?.datePublished || articleSchema?.dateModified) {
+    pageError(publicUrl, "Article schema legacy-undated contém data editorial");
+  }
+
+  for (const tag of generated.match(/<a\b[^>]*>/gi) ?? []) {
+    const href = attribute(tag, "href");
+    if (!href || /^(?:mailto:|tel:|javascript:)/i.test(href)) continue;
+    const resolved = new URL(href, `${siteUrl}${publicUrl}`);
+    if (resolved.origin !== siteUrl) continue;
+    if (resolved.pathname.endsWith(".html")) pageError(publicUrl, `link interno público contém .html (${href})`);
+    const pathname = resolved.pathname.replace(/\/index(?:\.html)?$/, "/").replace(/\.html$/, "");
+    if (!knownRoutes.has(pathname)) pageError(publicUrl, `link interno aponta para rota não inventariada (${href})`);
+    if (resolved.hash && pathname === publicUrl) {
+      const id = decodeURIComponent(resolved.hash.slice(1)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (!new RegExp(`\\bid=["']${id}["']`, "i").test(generated)) {
+        pageError(publicUrl, `âncora interna inexistente (${href})`);
+      }
     }
   }
+
+  for (const tag of generated.match(/<(?:link|script|img)\b[^>]*>/gi) ?? []) {
+    const reference = attribute(tag, "href") ?? attribute(tag, "src");
+    if (reference?.startsWith("/assets/") || reference === "/favicon.svg") assetReferences.add(reference);
+  }
+
+  compare(publicUrl, "URL pública/canonical", canonical(legacy), generatedCanonical);
+  compare(publicUrl, "title", title(legacy), title(generated));
+  compare(publicUrl, "description", meta(legacy, "name", "description"), meta(generated, "name", "description"));
+  compare(publicUrl, "robots", meta(legacy, "name", "robots"), meta(generated, "name", "robots"));
+  compare(publicUrl, "H1 e headings", headings(legacy), headings(generated));
+  compare(publicUrl, "texto principal", articleText(legacy), articleText(generated));
+  compare(publicUrl, "links internos", linkDetails(legacy, publicUrl, "internal"), linkDetails(generated, publicUrl, "internal"));
+  compare(publicUrl, "links externos", linkDetails(legacy, publicUrl, "external"), linkDetails(generated, publicUrl, "external"));
+  compare(publicUrl, "breadcrumb HTML", breadcrumb(legacy, publicUrl), breadcrumb(generated, publicUrl));
+  compare(publicUrl, "CTAs", ctas(legacy, publicUrl), ctas(generated, publicUrl));
+  compare(publicUrl, "classes/estrutura", structureSignature(legacy), structureSignature(generated));
+  compare(publicUrl, "JSON-LD essencial", essentialSchema(legacySchemas, publicUrl, "legado"), essentialSchema(generatedSchemas, publicUrl, "gerado"));
 }
 
-for (const asset of ["_site/assets/css/styles.css", "_site/assets/js/main.js", "_site/favicon.svg"]) {
+for (const reference of assetReferences) {
   try {
-    const fileStat = await stat(path.join(root, asset));
-    if (!fileStat.isFile() || fileStat.size === 0) errors.push(`Asset vazio (${asset})`);
+    const fileStat = await stat(path.join(root, "_site", reference.slice(1)));
+    if (!fileStat.isFile() || fileStat.size === 0) errors.push(`Asset vazio (${reference})`);
   } catch {
-    errors.push(`Asset não copiado (${asset})`);
+    errors.push(`Asset não copiado (${reference})`);
   }
 }
-
-compare("URL pública/canonical", canonical(legacy), generatedCanonical);
-compare("title", title(legacy), title(generated));
-compare("description", meta(legacy, "name", "description"), meta(generated, "name", "description"));
-compare("H1 e headings", headings(legacy), headings(generated));
-compare("texto principal", articleText(legacy), articleText(generated));
-compare("links internos", internalLinks(legacy), internalLinks(generated));
-compare("robots", meta(legacy, "name", "robots"), meta(generated, "name", "robots"));
-compare("breadcrumb HTML", breadcrumb(legacy), breadcrumb(generated));
-compare("JSON-LD essencial", essentialSchema(legacy), essentialSchema(generated));
 
 if (errors.length) {
   console.error(`Validação da saída falhou com ${errors.length} erro(s):`);
@@ -193,5 +264,5 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log("Saída válida: canonical, H1, links, assets, JSON-LD e rota física aprovados.");
-console.log("Baseline aprovado: title, description, headings, texto, links, robots, breadcrumb e schemas essenciais equivalentes.");
+for (const route of articleRoutes) console.log(`Equivalente: ${route.publicUrl}`);
+console.log(`Saída válida: ${articleRoutes.length} artigos, ${assetReferences.size} assets referenciados e zero regressões.`);

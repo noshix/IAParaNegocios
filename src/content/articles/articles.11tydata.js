@@ -18,12 +18,18 @@ export default {
     publicUrl: (data) => `/artigos/${data.slug}`,
     canonical: (data) => `${data.site.url}/artigos/${data.slug}`,
     permalink: (data) => `/artigos/${data.slug}.html`,
-    breadcrumbs: (data) => [
-      { name: "Início", url: "/" },
-      { name: "Conteúdo", url: "/comece-aqui" },
-      { name: data.categories[data.category].name, url: data.categories[data.category].url },
-      { name: data.title, url: `/artigos/${data.slug}`, current: true }
-    ]
+    breadcrumbs: (data) => {
+      const category = data.categories[data.category];
+      const items = [
+        { name: "Início", url: "/" },
+        { name: "Conteúdo", url: "/comece-aqui" }
+      ];
+      if (category.url !== "/comece-aqui") {
+        items.push({ name: category.breadcrumbName ?? category.name, url: category.url });
+      }
+      items.push({ name: data.breadcrumbTitle ?? data.title, url: `/artigos/${data.slug}`, current: true });
+      return items;
+    }
   },
   eleventyDataSchema(data) {
     const missing = REQUIRED_FIELDS.filter((field) => data[field] === undefined || data[field] === null || data[field] === "");

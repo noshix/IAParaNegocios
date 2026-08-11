@@ -18,12 +18,14 @@ layout: layouts/base.njk
       {{ content | safe }}
     </article>
     <aside class="sidebar">
+      {% if toc and toc.length %}
       <div class="side-card">
         <strong>Neste guia</strong>
         <ul>
           {% for item in toc %}<li><a href="#{{ item.id }}">{{ item.label }}</a></li>{% endfor %}
         </ul>
       </div>
+      {% endif %}
       <div class="side-card">
         <strong>Quer aplicar no seu negócio?</strong>
         <p class="muted">Conte qual processo você quer melhorar.</p>
