@@ -1,0 +1,20 @@
+{
+  "name": "ia-para-negocios",
+  "version": "2.1.0-pilot",
+  "private": true,
+  "description": "Portal estático IA Para Negócios com piloto editorial em Eleventy.",
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "eleventy --serve",
+    "validate:content": "node scripts/validate-content.mjs",
+    "validate:output": "node scripts/validate-output.mjs",
+    "build": "npm run validate:content && eleventy && npm run validate:output",
+    "validate": "npm run validate:content && npm run validate:output"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "3.1.6"
+  }
+}

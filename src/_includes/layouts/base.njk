@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="{{ site.locale }}">
+<head>
+  {% include "partials/head.njk" %}
+</head>
+<body>
+  <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+  {% include "partials/header.njk" %}
+  <main id="conteudo-principal" tabindex="-1">
+    {{ content | safe }}
+  </main>
+  {% include "partials/footer.njk" %}
+  <script src="/assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{% from "schemas/organization.njk" import organization with context %}
+{% set authorData = authors[author] %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": {{ title | json | safe }},
+  "description": {{ description | json | safe }},
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": {{ canonical | json | safe }}
+  },
+  "author": {{ organization(authorData) | safe }},
+  "publisher": {{ organization({
+    "type": "Organization",
+    "schemaId": site.url + "/#organization",
+    "name": site.name,
+    "url": "/"
+  }, true) | safe }}
+}
+</script>

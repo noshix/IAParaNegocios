@@ -1,0 +1,15 @@
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="/"><span class="logo-mark" aria-hidden="true">IA</span><span>{{ site.name }}</span></a>
+    <nav class="nav-links" aria-label="Principal">
+      {% for item in navigation.desktop %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-primary" href="/servicos">Automatizar meu negócio</a>
+      <button class="menu-btn" data-menu aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-movel">☰</button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="menu-movel" aria-label="Menu móvel">
+    {% for item in navigation.mobile %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
+  </nav>
+</header>

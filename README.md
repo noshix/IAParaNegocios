@@ -18,7 +18,7 @@ Portal brasileiro sobre inteligência artificial, automação, WhatsApp, vendas 
 
 ## Executar localmente
 
-O projeto não possui dependências nem etapa de compilação. Na raiz do repositório, execute:
+A versão legada atualmente publicada não possui etapa de compilação. Na raiz do repositório, execute:
 
 ```powershell
 python -m http.server 8000
@@ -27,6 +27,21 @@ python -m http.server 8000
 Abra `http://localhost:8000/`. Antes de enviar mudanças, verifique desktop, mobile, console, formulário, links internos e metadados afetados.
 
 Os arquivos físicos continuam usando a extensão `.html`, mas as URLs públicas oficiais não usam extensão, como `/contato` e `/artigos/automatizar-atendimento-whatsapp-ia`. O servidor simples do Python não reproduz a normalização do Cloudflare Pages; para testes locais, acesse os arquivos `.html` diretamente ou use o preview do Cloudflare para validar as rotas finais.
+
+## Piloto Eleventy (V2.1A)
+
+Existe uma arquitetura Eleventy em paralelo ao site legado para validar a publicação por Markdown. Nesta fase, somente o artigo `automatizar-atendimento-whatsapp-ia` é gerado em `_site/`; os HTMLs da raiz continuam sendo a fonte usada pelo Cloudflare Pages.
+
+Use Node 22 conforme `.node-version` e execute:
+
+```powershell
+npm install
+npm run dev
+npm run build
+npm run validate
+```
+
+`npm run build` valida os metadados, gera o piloto em `_site/` e compara sua saída semântica com o HTML legado. A configuração de deploy ainda não deve apontar para `_site`. Consulte `docs/ELEVENTY_MIGRATION.md` antes de migrar outro conteúdo.
 
 ## Deploy no Cloudflare Pages
 

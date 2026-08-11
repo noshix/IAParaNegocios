@@ -1,0 +1,46 @@
+const REQUIRED_FIELDS = [
+  "id",
+  "title",
+  "description",
+  "slug",
+  "category",
+  "author",
+  "status",
+  "tags",
+  "excerpt",
+  "featured",
+  "noindex"
+];
+
+export default {
+  layout: "layouts/article.njk",
+  eleventyComputed: {
+    publicUrl: (data) => `/artigos/${data.slug}`,
+    canonical: (data) => `${data.site.url}/artigos/${data.slug}`,
+    permalink: (data) => `/artigos/${data.slug}.html`,
+    breadcrumbs: (data) => [
+      { name: "Início", url: "/" },
+      { name: "Conteúdo", url: "/comece-aqui" },
+      { name: data.categories[data.category].name, url: data.categories[data.category].url },
+      { name: data.title, url: `/artigos/${data.slug}`, current: true }
+    ]
+  },
+  eleventyDataSchema(data) {
+    const missing = REQUIRED_FIELDS.filter((field) => data[field] === undefined || data[field] === null || data[field] === "");
+    if (missing.length) {
+      throw new Error(`Metadados obrigatórios ausentes em ${data.page.inputPath}: ${missing.join(", ")}`);
+    }
+    if (!Array.isArray(data.tags)) {
+      throw new Error(`tags deve ser uma lista em ${data.page.inputPath}`);
+    }
+    if (!data.authors[data.author]) {
+      throw new Error(`Autor inexistente em ${data.page.inputPath}: ${data.author}`);
+    }
+    if (!data.categories[data.category]) {
+      throw new Error(`Categoria inexistente em ${data.page.inputPath}: ${data.category}`);
+    }
+    if (data.status === "legacy-undated" && (data.datePublished || data.dateModified)) {
+      throw new Error(`Conteúdo legacy-undated não pode declarar datas em ${data.page.inputPath}`);
+    }
+  }
+};

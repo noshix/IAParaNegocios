@@ -1,0 +1,18 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ seoTitle or title }}</title>
+<meta name="description" content="{{ description }}">
+{% if noindex %}<meta name="robots" content="noindex,follow">{% endif %}
+<link rel="canonical" href="{{ canonical }}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{ seoTitle or title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ seoTitle or title }}">
+<meta name="twitter:description" content="{{ description }}">
+<meta name="theme-color" content="{{ site.themeColor }}">
+<link rel="icon" href="{{ site.favicon }}" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/styles.css">
+{% include "schemas/article.njk" %}
+{% include "schemas/breadcrumb.njk" %}
