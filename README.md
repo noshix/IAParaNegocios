@@ -1,38 +1,48 @@
-# IA Para Pequenos — site pronto para Hostinger
+# IA Para Negócios
 
-## O que já está pronto
-- Home responsiva
-- Categorias: Comece Aqui, WhatsApp + IA, Vendas, Marketing, Automação, Ferramentas e IA por negócio
-- Página de serviços e captação
-- Página de contato
-- Sobre, Privacidade, Termos e 404
-- 6 artigos iniciais
-- 6 páginas por tipo de negócio
-- SEO básico: titles, meta descriptions, canonical, Open Graph básico, robots.txt, sitemap.xml e schema Article/Organization
-- Menu mobile
-- CTA e formulário com validação
+Portal brasileiro sobre inteligência artificial, automação, WhatsApp, vendas e produtividade para pequenos negócios.
 
-## Antes de publicar
-1. Abra `assets/js/main.js`.
-2. Preencha `CONFIG.whatsapp` com DDI+DDD+número, sem sinais. Ex.: 5565999999999.
-3. Preencha `CONFIG.email` se quiser manter como referência.
-4. Se o domínio final não for `iaparanegocios.shop`, substitua o domínio no sitemap, robots e tags canonical.
-5. Revise Política de Privacidade e Termos quando ativar Analytics, AdSense, cookies, afiliados ou ferramentas de formulário.
-6. O formulário atual valida os dados e, quando o WhatsApp é configurado, abre uma mensagem já preenchida para o seu número. Para armazenar leads em banco/e-mail, conecte depois um backend ou serviço de formulário.
+- Domínio: [iaparanegocios.shop](https://iaparanegocios.shop)
+- Repositório: `noshix/IAParaNegocios`
+- Hospedagem: Cloudflare Pages
+- Arquitetura: HTML, CSS e JavaScript estáticos
 
-## Como subir na Hostinger
-- No hPanel > Gerenciador de Arquivos, abra `public_html`.
-- Envie todo o conteúdo desta pasta (ou o conteúdo do ZIP).
-- Garanta que `index.html` fique diretamente dentro de `public_html`.
-- Aponte o domínio para a hospedagem.
-- Ative SSL.
-- Teste navegação, formulário e links.
+## Estrutura
 
+- `index.html` e demais arquivos HTML na raiz: páginas principais.
+- `artigos/`: artigos publicados.
+- `ia-para/`: páginas por segmento de negócio.
+- `assets/css/styles.css`: estilos compartilhados.
+- `assets/js/main.js`: menu, navegação, formulário e ano do rodapé.
+- `docs/`: inventário de URLs e dívida editorial.
 
-## Contato configurado
-- WhatsApp: +55 65 99253-5039
-- E-mail: iaparanegocios1500@gmail.com
+## Executar localmente
 
+O projeto não possui dependências nem etapa de compilação. Na raiz do repositório, execute:
 
-## Pacote final
-Este pacote já está configurado para **https://iaparanegocios.shop**. Ao enviar para a Hostinger, coloque **o conteúdo desta pasta diretamente dentro de `public_html`** (o `index.html` precisa ficar diretamente em `public_html`).
+```powershell
+python -m http.server 8000
+```
+
+Abra `http://localhost:8000/`. Antes de enviar mudanças, verifique desktop, mobile, console, formulário, links internos e metadados afetados.
+
+Os arquivos físicos continuam usando a extensão `.html`, mas as URLs públicas oficiais não usam extensão, como `/contato` e `/artigos/automatizar-atendimento-whatsapp-ia`. O servidor simples do Python não reproduz a normalização do Cloudflare Pages; para testes locais, acesse os arquivos `.html` diretamente ou use o preview do Cloudflare para validar as rotas finais.
+
+## Deploy no Cloudflare Pages
+
+Conecte o projeto Pages ao repositório GitHub `noshix/IAParaNegocios` e use `main` como branch de produção. O site não usa framework:
+
+- Framework preset: nenhum;
+- Build command: `exit 0`;
+- Build output directory: `.`;
+- Root directory: raiz padrão do repositório.
+
+Cada push aceito em `main` deve gerar o deploy de produção; outras branches podem gerar previews. Depois do primeiro deploy, associe o domínio `iaparanegocios.shop` e valide SSL, página 404, canonical, sitemap e formulário. Consulte a [documentação oficial para HTML estático](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/).
+
+O Cloudflare Pages normaliza automaticamente os arquivos `.html` para URLs públicas sem extensão. Não adicione `_redirects` apenas para repetir esse comportamento.
+
+## Configuração pública
+
+O WhatsApp usado pelo formulário está em `assets/js/main.js`. Dados no JavaScript do navegador são públicos; nunca adicione credenciais ou chaves privadas. O formulário prepara uma mensagem no WhatsApp e ainda não possui backend.
+
+Antes de mudar ou remover páginas, consulte `docs/URL_INVENTORY.md`. Pendências de conteúdo e metadados editoriais estão em `docs/EDITORIAL_DEBT.md`.
