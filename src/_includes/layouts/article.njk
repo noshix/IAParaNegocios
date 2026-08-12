@@ -1,0 +1,36 @@
+---
+layout: layouts/base.njk
+---
+{% set categoryData = categories[category] %}
+{% set authorData = authors[author] %}
+<section class="page-hero">
+  <div class="container">
+    {% include "partials/breadcrumb.njk" %}
+    <span class="badge">{{ categoryData.name }}</span>
+    <h1>{{ title }}</h1>
+    <p class="lead">{{ description }}</p>
+    <div class="meta"><span>{{ formatLabel }}</span><span>•</span><span>Por {{ authorData.name }}</span></div>
+  </div>
+</section>
+<section class="section-sm">
+  <div class="container article-layout">
+    <article class="prose">
+      {{ content | safe }}
+    </article>
+    <aside class="sidebar">
+      {% if toc and toc.length %}
+      <div class="side-card">
+        <strong>Neste guia</strong>
+        <ul>
+          {% for item in toc %}<li><a href="#{{ item.id }}">{{ item.label }}</a></li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      <div class="side-card">
+        <strong>Quer aplicar no seu negócio?</strong>
+        <p class="muted">Conte qual processo você quer melhorar.</p>
+        <a class="btn btn-primary" href="/contato">Solicitar diagnóstico</a>
+      </div>
+    </aside>
+  </div>
+</section>

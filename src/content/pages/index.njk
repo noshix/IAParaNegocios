@@ -1,0 +1,55 @@
+---
+layout: layouts/base.njk
+title: IA Para Negócios
+seoTitle: IA Para Negócios | IA prática para pequenos negócios
+description: Guias práticos sobre IA, automação, WhatsApp, vendas e ferramentas para MEIs e pequenas empresas.
+publicUrl: /
+permalink: /index.html
+canonical: https://iaparanegocios.shop/
+ogType: website
+schemaType: Organization
+noindex: false
+---
+<section class="hero"><div class="container hero-grid">
+<div>
+<span class="eyebrow"><span aria-hidden="true">⚡</span> IA aplicada a negócios reais</span>
+<h1>IA prática para quem toca um negócio de verdade.</h1>
+<p class="lead">Aprenda a usar inteligência artificial para atender clientes, vender mais, criar conteúdo e automatizar tarefas — mesmo sem entender de programação.</p>
+<div class="hero-actions"><a class="btn btn-accent" href="/comece-aqui">Começar a usar IA</a><a class="btn btn-ghost" href="/servicos">Quero automatizar minha empresa</a></div>
+<div class="trust-line"><span><span aria-hidden="true">✓</span> Sem jargão desnecessário</span><span><span aria-hidden="true">✓</span> Guias práticos</span><span><span aria-hidden="true">✓</span> Foco em pequenas empresas</span></div>
+</div>
+<div class="visual-card">
+  <div class="window">
+    <div class="window-head"><strong>Atendimento inteligente</strong><div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>
+    <div class="chat-row"><div class="avatar">CL</div><div class="chat-bubble">Oi! Vocês têm horário amanhã depois das 18h?</div></div>
+    <div class="chat-row"><div class="avatar" style="background:linear-gradient(135deg,#c4b5fd,#818cf8)">IA</div><div class="chat-bubble">Claro. Posso verificar. Você quer cabelo, barba ou os dois?</div></div>
+    <div class="flow"><div class="flow-box">Mensagem</div><div class="flow-box">IA entende</div><div class="flow-box">Automação age</div></div>
+  </div>
+  <div style="margin-top:20px"><span class="badge" style="background:rgba(163,230,53,.16);color:#d9f99d">Menos tarefas repetitivas</span></div>
+</div>
+</div></section>
+
+<section class="section"><div class="container">
+<div class="section-head"><div><div class="kicker">Explore por objetivo</div><h2>Inteligência artificial sem complicação</h2></div><p>Comece pelo problema que você quer resolver. A tecnologia vem depois.</p></div>
+<div class="grid grid-3">
+  {% for card in home.objectives %}<a class="card" href="{{ card.publicUrl }}"><div class="icon" aria-hidden="true">{{ card.icon }}</div><h3>{{ card.title }}</h3><p>{{ card.description }}</p><span class="card-link">Explorar →</span></a>{% endfor %}
+</div></div></section>
+
+<section class="section" style="background:#fff"><div class="container">
+<div class="section-head"><div><div class="kicker">Comece por aqui</div><h2>Guias para colocar em prática</h2></div><a class="btn btn-ghost" href="/comece-aqui">Ver todos</a></div>
+<div class="grid grid-3">
+{% set articleHeadingLevel = 3 %}
+{% for articleId in home.articleIds %}{% set article = collections.articles | findArticle(articleId) %}{% include "partials/article-card.njk" %}{% endfor %}
+</div></div></section>
+
+<section class="section"><div class="container">
+<div class="section-head"><div><div class="kicker">IA por segmento</div><h2>Veja aplicações para empresas como a sua</h2></div><p>Conteúdo específico costuma ser muito mais útil do que listas genéricas de ferramentas.</p></div>
+<div class="grid grid-4">
+  {% for business in home.businesses %}<a class="card business-card" href="{{ business.publicUrl }}"><div><div class="icon" aria-hidden="true">{{ business.icon }}</div><h3>{{ business.title }}</h3></div><span class="card-link">{{ business.label }}</span></a>{% endfor %}
+</div></div></section>
+
+<section class="section"><div class="container cta">
+<div class="kicker" style="color:#bef264">Serviços</div><h2>Quer colocar tudo isso para funcionar na sua empresa?</h2>
+<p>Mapeamos seu atendimento ou processo, identificamos o que faz sentido automatizar e desenhamos uma solução sem complicar o que já funciona.</p>
+<div class="hero-actions"><a class="btn btn-accent" href="/servicos">Ver como funciona</a><a class="btn btn-ghost" style="background:white;color:#111827" href="/contato">Falar sobre meu negócio</a></div>
+</div></section>

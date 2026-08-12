@@ -1,0 +1,19 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ seoTitle or title }}</title>
+<meta name="description" content="{{ description }}">
+{% if noindex %}<meta name="robots" content="noindex,follow">{% endif %}
+{% if canonical %}<link rel="canonical" href="{{ canonical }}">{% endif %}
+<meta property="og:type" content="{{ ogType }}">
+<meta property="og:title" content="{{ seoTitle or title }}">
+<meta property="og:description" content="{{ description }}">
+{% if canonical %}<meta property="og:url" content="{{ canonical }}">{% endif %}
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ seoTitle or title }}">
+<meta name="twitter:description" content="{{ description }}">
+<meta name="theme-color" content="{{ site.themeColor }}">
+<link rel="icon" href="{{ site.favicon }}" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/styles.css">
+{% if schemaType == "Article" %}{% include "schemas/article.njk" %}{% endif %}
+{% if schemaType == "Organization" %}{% include "schemas/organization-page.njk" %}{% endif %}
+{% if breadcrumbs and breadcrumbs.length %}{% include "schemas/breadcrumb.njk" %}{% endif %}

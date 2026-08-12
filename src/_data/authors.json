@@ -1,0 +1,9 @@
+{
+  "ia-para-negocios": {
+    "id": "ia-para-negocios",
+    "name": "IA Para Negócios",
+    "type": "Organization",
+    "url": "/",
+    "schemaId": "https://iaparanegocios.shop/#organization"
+  }
+}

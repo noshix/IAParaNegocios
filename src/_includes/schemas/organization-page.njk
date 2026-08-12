@@ -1,0 +1,19 @@
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": site.url + "/#organization",
+  "name": site.name,
+  "url": site.url + "/",
+  "logo": {
+    "@type": "ImageObject",
+    "url": site.url + site.favicon
+  },
+  "email": site.email,
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "telephone": site.whatsapp.international,
+    "contactType": "customer service",
+    "areaServed": "BR",
+    "availableLanguage": site.locale
+  }
+} | json | safe }}</script>

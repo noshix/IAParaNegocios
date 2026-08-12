@@ -1,0 +1,137 @@
+{
+  "automacao": {
+    "id": "automacao",
+    "name": "Automação",
+    "title": "Automação",
+    "seoTitle": "Automação | IA Para Negócios",
+    "description": "Conecte ferramentas e elimine etapas manuais repetitivas sem transformar seu negócio em um projeto de TI gigante.",
+    "kicker": "Eficiência",
+    "publicUrl": "/automacao",
+    "supportingCards": [
+      {
+        "icon": "🔗",
+        "title": "Integrações",
+        "description": "Formulário → planilha → aviso → tarefa, sem copiar dados toda hora.",
+        "publicUrl": "/artigos/automacoes-para-mei"
+      },
+      {
+        "icon": "⏰",
+        "title": "Lembretes",
+        "description": "Use regras simples para follow-ups e compromissos.",
+        "publicUrl": "/artigos/automacoes-para-mei"
+      }
+    ]
+  },
+  "comece-aqui": {
+    "id": "comece-aqui",
+    "name": "Comece aqui",
+    "title": "Comece aqui",
+    "seoTitle": "Comece aqui | IA Para Negócios",
+    "description": "Entenda o que a inteligência artificial pode fazer por um pequeno negócio e escolha uma aplicação simples para testar primeiro.",
+    "kicker": "Primeiros passos",
+    "publicUrl": "/comece-aqui",
+    "cta": {
+      "title": "Regra simples: comece por um problema real.",
+      "description": "Não automatize por moda. Escolha uma tarefa repetitiva, um gargalo de atendimento ou uma atividade que consome tempo e meça se a solução realmente ajuda."
+    }
+  },
+  "ferramentas": {
+    "id": "ferramentas",
+    "name": "Ferramentas",
+    "title": "Ferramentas de IA",
+    "seoTitle": "Ferramentas de IA | IA Para Negócios",
+    "description": "Comparativos e guias para escolher ferramentas pelo problema que resolvem, não pela quantidade de recursos.",
+    "kicker": "Escolha melhor",
+    "publicUrl": "/ferramentas",
+    "supportingCards": [
+      {
+        "icon": "🧠",
+        "title": "Assistentes de IA",
+        "description": "Para rascunhos, ideias, pesquisa inicial e organização.",
+        "publicUrl": "/artigos/melhores-ferramentas-ia-pequenas-empresas"
+      },
+      {
+        "icon": "⚙️",
+        "title": "Automação visual",
+        "description": "Para conectar apps, formulários e mensagens.",
+        "publicUrl": "/artigos/melhores-ferramentas-ia-pequenas-empresas"
+      }
+    ]
+  },
+  "vendas": {
+    "id": "vendas",
+    "name": "Vendas",
+    "breadcrumbName": "IA para Vendas",
+    "title": "IA para Vendas",
+    "seoTitle": "IA para Vendas | IA Para Negócios",
+    "description": "Use IA para ganhar velocidade em propostas, follow-up, respostas a objeções e organização comercial, mantendo revisão humana.",
+    "kicker": "Conversão",
+    "publicUrl": "/vendas",
+    "supportingCards": [
+      {
+        "icon": "🧾",
+        "title": "Propostas comerciais",
+        "description": "Estruture escopo, benefícios e próximos passos com mais consistência.",
+        "publicUrl": "/artigos/prompts-responder-clientes"
+      },
+      {
+        "icon": "🔁",
+        "title": "Follow-up",
+        "description": "Crie mensagens de acompanhamento sem parecer spam.",
+        "publicUrl": "/artigos/prompts-responder-clientes"
+      }
+    ]
+  },
+  "marketing": {
+    "id": "marketing",
+    "name": "IA para Marketing",
+    "title": "IA para Marketing",
+    "seoTitle": "IA para Marketing | IA Para Negócios",
+    "description": "Transforme ideias em rascunhos de conteúdo, campanhas e descrições com mais velocidade — sem publicar no automático.",
+    "kicker": "Conteúdo",
+    "publicUrl": "/marketing",
+    "supportingCards": [
+      {
+        "icon": "📸",
+        "title": "Posts para Instagram",
+        "description": "Use IA para estruturar pautas e legendas adaptadas ao seu público.",
+        "publicUrl": "/artigos/chatgpt-pequena-empresa"
+      },
+      {
+        "icon": "🛒",
+        "title": "Descrições de produtos",
+        "description": "Crie rascunhos claros e orientados a benefícios.",
+        "publicUrl": "/artigos/chatgpt-pequena-empresa"
+      },
+      {
+        "icon": "🗓️",
+        "title": "Calendário de conteúdo",
+        "description": "Organize temas e frequência antes de produzir.",
+        "publicUrl": "/artigos/chatgpt-pequena-empresa"
+      }
+    ]
+  },
+  "whatsapp-ia": {
+    "id": "whatsapp-ia",
+    "name": "WhatsApp + IA",
+    "title": "WhatsApp + IA",
+    "seoTitle": "WhatsApp + IA | IA Para Negócios",
+    "description": "Use IA e automação para responder melhor, organizar pedidos, qualificar contatos e reduzir perguntas repetidas.",
+    "kicker": "Atendimento",
+    "publicUrl": "/whatsapp-ia",
+    "supportingCards": [
+      {
+        "icon": "📅",
+        "title": "Agendamentos automáticos",
+        "description": "Como estruturar perguntas, disponibilidade e confirmação sem travar o atendimento.",
+        "publicUrl": "/artigos/automatizar-atendimento-whatsapp-ia"
+      },
+      {
+        "icon": "👤",
+        "title": "Quando passar para humano",
+        "description": "Saiba quais situações não deveriam ficar presas em automações.",
+        "publicUrl": "/artigos/automatizar-atendimento-whatsapp-ia"
+      }
+    ]
+  }
+}

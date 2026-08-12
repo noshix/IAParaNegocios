@@ -1,0 +1,46 @@
+{
+  "desktop": [
+    { "label": "Comece aqui", "url": "/comece-aqui" },
+    { "label": "WhatsApp + IA", "url": "/whatsapp-ia" },
+    { "label": "Automação", "url": "/automacao" },
+    { "label": "Ferramentas", "url": "/ferramentas" },
+    { "label": "IA por negócio", "url": "/ia-para-negocios" }
+  ],
+  "mobile": [
+    { "label": "Comece aqui", "url": "/comece-aqui" },
+    { "label": "WhatsApp + IA", "url": "/whatsapp-ia" },
+    { "label": "IA para Vendas", "url": "/vendas" },
+    { "label": "IA para Marketing", "url": "/marketing" },
+    { "label": "Automação", "url": "/automacao" },
+    { "label": "Ferramentas", "url": "/ferramentas" },
+    { "label": "IA por negócio", "url": "/ia-para-negocios" },
+    { "label": "Serviços", "url": "/servicos" }
+  ],
+  "footer": [
+    {
+      "heading": "Aprender",
+      "links": [
+        { "label": "Comece aqui", "url": "/comece-aqui" },
+        { "label": "WhatsApp + IA", "url": "/whatsapp-ia" },
+        { "label": "Automação", "url": "/automacao" },
+        { "label": "Ferramentas", "url": "/ferramentas" }
+      ]
+    },
+    {
+      "heading": "Negócios",
+      "links": [
+        { "label": "IA por negócio", "url": "/ia-para-negocios" },
+        { "label": "Serviços", "url": "/servicos" },
+        { "label": "Sobre", "url": "/sobre" },
+        { "label": "Contato", "url": "/contato" }
+      ]
+    },
+    {
+      "heading": "Legal",
+      "links": [
+        { "label": "Privacidade", "url": "/privacidade" },
+        { "label": "Termos de uso", "url": "/termos" }
+      ]
+    }
+  ]
+}

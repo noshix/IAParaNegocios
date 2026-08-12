@@ -1,0 +1,12 @@
+{% macro organization(entity, includeLogo=false) -%}
+{
+  "@type": {{ entity.type | json | safe }},
+  "@id": {{ entity.schemaId | json | safe }},
+  "name": {{ entity.name | json | safe }},
+  "url": {{ (site.url + entity.url) | json | safe }}{% if includeLogo %},
+  "logo": {
+    "@type": "ImageObject",
+    "url": {{ (site.url + site.favicon) | json | safe }}
+  }{% endif %}
+}
+{%- endmacro %}

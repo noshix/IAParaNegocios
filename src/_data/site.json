@@ -1,0 +1,17 @@
+{
+  "name": "IA Para Negócios",
+  "url": "https://iaparanegocios.shop",
+  "domain": "iaparanegocios.shop",
+  "locale": "pt-BR",
+  "slogan": "IA prática para quem toca um negócio de verdade.",
+  "email": "iaparanegocios1500@gmail.com",
+  "whatsapp": {
+    "display": "(65) 99253-5039",
+    "international": "+55 65 99253-5039",
+    "number": "5565992535039",
+    "url": "https://wa.me/5565992535039"
+  },
+  "themeColor": "#0f172a",
+  "favicon": "/favicon.svg",
+  "footerDescription": "Conteúdo prático sobre inteligência artificial, automação e ferramentas para MEIs, autônomos e pequenas empresas."
+}

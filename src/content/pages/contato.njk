@@ -1,0 +1,38 @@
+---
+layout: layouts/page.njk
+title: Contato
+seoTitle: Contato | IA Para Negócios
+description: Fale sobre seu pequeno negócio e o processo que você deseja automatizar.
+publicUrl: /contato
+permalink: /contato.html
+canonical: https://iaparanegocios.shop/contato
+ogType: website
+schemaType: WebPage
+noindex: false
+kicker: Diagnóstico
+heading: Conte o que você gostaria de automatizar.
+lead: Descreva como sua empresa trabalha hoje e qual parte está consumindo tempo, atrasando atendimento ou fazendo oportunidades se perderem.
+breadcrumbs:
+  - name: Início
+    url: /
+  - name: Contato
+    url: /contato
+    current: true
+---
+<section class="section-sm"><div class="container content-narrow">
+<div class="card contact-card"><div class="kicker">Contato direto</div><h2>Prefere falar agora?</h2><p><strong>WhatsApp:</strong> <a href="{{ site.whatsapp.url }}" target="_blank" rel="noopener">{{ site.whatsapp.display }}</a><br><strong>E-mail:</strong> <a href="mailto:{{ site.email }}">{{ site.email }}</a></p></div>
+<div class="card form-card">
+<form id="contactForm" autocomplete="on">
+<p class="form-help">Os campos marcados com * são obrigatórios.</p>
+<div class="form-grid">
+<div class="field"><label for="nome">Nome *</label><input id="nome" name="nome" autocomplete="name" aria-describedby="nome-error" required><span class="field-error" id="nome-error"></span></div>
+<div class="field"><label for="empresa">Empresa</label><input id="empresa" name="empresa" autocomplete="organization"></div>
+<div class="field"><label for="whatsapp">WhatsApp *</label><input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="whatsapp-error" required placeholder="(65) 99999-9999"><span class="field-error" id="whatsapp-error"></span></div>
+<div class="field"><label for="email">E-mail *</label><input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-error" required><span class="field-error" id="email-error"></span></div>
+<div class="field full"><label for="tipo">Tipo de negócio *</label><select id="tipo" name="tipo" aria-describedby="tipo-error" required><option value="">Selecione</option><option>Barbearia / salão</option><option>Oficina / serviços</option><option>Clínica / saúde</option><option>Restaurante / alimentação</option><option>Loja / comércio</option><option>Prestador de serviço</option><option>Outro</option></select><span class="field-error" id="tipo-error"></span></div>
+<div class="field full"><label for="mensagem">O que você gostaria de automatizar? *</label><textarea id="mensagem" name="mensagem" autocomplete="off" aria-describedby="mensagem-error" required placeholder="Ex.: recebemos muitas mensagens perguntando horários e gostaríamos de organizar o agendamento."></textarea><span class="field-error" id="mensagem-error"></span></div>
+</div>
+<div class="form-actions"><button class="btn btn-accent" type="submit">Solicitar diagnóstico</button><a id="formFallback" class="btn btn-ghost form-fallback" href="{{ site.whatsapp.url }}" target="_blank" rel="noopener" hidden>Abrir WhatsApp</a></div>
+<div id="formNotice" class="notice" role="status" aria-live="polite" tabindex="-1"></div>
+</form>
+</div></div></section>
