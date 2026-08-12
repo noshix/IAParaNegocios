@@ -12,7 +12,7 @@ layout: layouts/base.njk
 <section class="section-sm">
   <div class="container">
     <div class="grid grid-3">
-      {% for article in collections.articlesByCategory[categoryPage.id] %}
+      {% for article in collections.articlesByCategory[categoryPage.id] or [] %}
         {% include "partials/article-card.njk" %}
       {% endfor %}
       {% for card in categoryPage.supportingCards %}

@@ -128,6 +128,32 @@ function ctas(html, publicUrl) {
     .filter(Boolean);
 }
 
+function formDetails(html) {
+  const form = html.match(/<form\b[^>]*id=["']contactForm["'][^>]*>([\s\S]*?)<\/form>/i);
+  if (!form) return null;
+  const controls = [...form[1].matchAll(/<(input|select|textarea)\b[^>]*>/gi)].map((match) => {
+    const tag = match[0];
+    return {
+      tag: match[1].toLowerCase(),
+      id: attribute(tag, "id"),
+      name: attribute(tag, "name"),
+      type: attribute(tag, "type"),
+      required: /\srequired(?:\s|>|=)/i.test(`${tag} `),
+      autocomplete: attribute(tag, "autocomplete"),
+      inputmode: attribute(tag, "inputmode"),
+      describedBy: attribute(tag, "aria-describedby")
+    };
+  });
+  return {
+    autocomplete: attribute(form[0].match(/<form\b[^>]*>/i)?.[0] ?? "", "autocomplete"),
+    controls,
+    labels: [...form[1].matchAll(/<label\b[^>]*for=["']([^"']+)["'][^>]*>/gi)].map((match) => match[1]),
+    errors: [...form[1].matchAll(/<span\b[^>]*class=["'][^"']*\bfield-error\b[^"']*["'][^>]*id=["']([^"']+)["'][^>]*>/gi)].map((match) => match[1]),
+    notice: /id=["']formNotice["'][^>]*role=["']status["'][^>]*aria-live=["']polite["']/i.test(form[1]),
+    fallback: /id=["']formFallback["'][^>]*\shidden(?:\s|>)/i.test(`${form[1]} `)
+  };
+}
+
 function socialMetadata(html) {
   return {
     ogType: meta(html, "property", "og:type"),
@@ -243,6 +269,8 @@ function validateGeneratedPage(html, publicUrl) {
   if (generatedCanonical !== expectedCanonical) pageError(publicUrl, `canonical incorreto (${generatedCanonical})`);
   if (generatedCanonical?.includes(".html")) pageError(publicUrl, "canonical contém .html");
   if (h1Count !== 1) pageError(publicUrl, `quantidade de H1 inválida (${h1Count})`);
+  if (!title(html)) pageError(publicUrl, "title ausente");
+  if (!meta(html, "name", "description")) pageError(publicUrl, "description ausente");
 
   for (const tag of html.match(/<a\b[^>]*>/gi) ?? []) {
     const href = attribute(tag, "href");
@@ -250,6 +278,7 @@ function validateGeneratedPage(html, publicUrl) {
     const resolved = new URL(href, `${siteUrl}${publicUrl}`);
     if (resolved.origin !== siteUrl) continue;
     if (resolved.pathname.endsWith(".html")) pageError(publicUrl, `link interno público contém .html (${href})`);
+    if (href.startsWith("#")) continue;
     const pathname = resolved.pathname.replace(/\/index(?:\.html)?$/, "/").replace(/\.html$/, "");
     if (!knownRoutes.has(pathname)) pageError(publicUrl, `link interno aponta para rota não inventariada (${href})`);
     if (resolved.hash && pathname === publicUrl) {
@@ -356,6 +385,101 @@ for (const route of categoryRoutes) {
   compare(publicUrl, "JSON-LD essencial", essentialCategorySchema(legacySchemas, publicUrl, "legado"), essentialCategorySchema(generatedSchemas, publicUrl, "gerado"));
 }
 
+const categoryRouteUrls = new Set(categoryRoutes.map((route) => route.publicUrl));
+const articleRouteUrls = new Set(articleRoutes.map((route) => route.publicUrl));
+const otherRoutes = routeData.filter((route) => (
+  !articleRouteUrls.has(route.publicUrl) && !categoryRouteUrls.has(route.publicUrl)
+));
+
+for (const route of otherRoutes) {
+  const publicUrl = route.publicUrl ?? "/404";
+  const outputPath = path.join(root, "_site", route.outputFile);
+  const legacyPath = path.join(root, route.outputFile);
+  let generated;
+  let legacy;
+  try {
+    [generated, legacy] = await Promise.all([readFile(outputPath, "utf8"), readFile(legacyPath, "utf8")]);
+  } catch (error) {
+    pageError(publicUrl, `arquivo gerado ou baseline ausente (${error.message})`);
+    continue;
+  }
+
+  const expectedCanonical = route.publicUrl ? `${siteUrl}${route.publicUrl}` : null;
+  const generatedCanonical = canonical(generated);
+  const h1Count = (generated.match(/<h1\b/gi) ?? []).length;
+  if (generatedCanonical !== expectedCanonical) pageError(publicUrl, `canonical incorreto (${generatedCanonical})`);
+  if (generatedCanonical?.includes(".html")) pageError(publicUrl, "canonical contém .html");
+  if (h1Count !== 1) pageError(publicUrl, `quantidade de H1 inválida (${h1Count})`);
+  if (!title(generated)) pageError(publicUrl, "title ausente");
+  if (!meta(generated, "name", "description")) pageError(publicUrl, "description ausente");
+
+  const expectedRobots = route.indexable ? null : "noindex,follow";
+  if (meta(generated, "name", "robots") !== expectedRobots) {
+    pageError(publicUrl, `robots divergente do contrato (${meta(generated, "name", "robots")})`);
+  }
+
+  for (const tag of generated.match(/<a\b[^>]*>/gi) ?? []) {
+    const href = attribute(tag, "href");
+    if (!href || /^(?:mailto:|tel:|javascript:)/i.test(href)) continue;
+    const resolved = new URL(href, `${siteUrl}${publicUrl}`);
+    if (resolved.origin !== siteUrl) continue;
+    if (resolved.pathname.endsWith(".html")) pageError(publicUrl, `link interno público contém .html (${href})`);
+    if (href.startsWith("#")) continue;
+    const pathname = resolved.pathname.replace(/\/index(?:\.html)?$/, "/").replace(/\.html$/, "");
+    if (!knownRoutes.has(pathname)) pageError(publicUrl, `link interno aponta para rota não inventariada (${href})`);
+  }
+
+  for (const tag of generated.match(/<(?:link|script|img)\b[^>]*>/gi) ?? []) {
+    const reference = attribute(tag, "href") ?? attribute(tag, "src");
+    if (reference?.startsWith("/assets/") || reference === "/favicon.svg") assetReferences.add(reference);
+  }
+
+  const generatedSchemas = parseJsonLd(generated, publicUrl, "gerado");
+  const legacySchemas = parseJsonLd(legacy, publicUrl, "legado");
+  compare(publicUrl, "URL pública/canonical", canonical(legacy), generatedCanonical);
+  compare(publicUrl, "title", title(legacy), title(generated));
+  compare(publicUrl, "description", meta(legacy, "name", "description"), meta(generated, "name", "description"));
+  compare(publicUrl, "robots", meta(legacy, "name", "robots"), meta(generated, "name", "robots"));
+  compare(publicUrl, "Open Graph/Twitter", socialMetadata(legacy), socialMetadata(generated));
+  compare(publicUrl, "H1 e headings", headings(legacy), headings(generated));
+  compare(publicUrl, "texto principal", mainText(legacy), mainText(generated));
+  compare(publicUrl, "breadcrumb HTML", breadcrumb(legacy, publicUrl), breadcrumb(generated, publicUrl));
+  compare(publicUrl, "links internos", linkDetails(legacy, publicUrl, "internal"), linkDetails(generated, publicUrl, "internal"));
+  compare(publicUrl, "links externos", linkDetails(legacy, publicUrl, "external"), linkDetails(generated, publicUrl, "external"));
+  compare(publicUrl, "CTAs", ctas(legacy, publicUrl), ctas(generated, publicUrl));
+  compare(publicUrl, "classes/estrutura", structureSignature(legacy), structureSignature(generated));
+  compare(publicUrl, "JSON-LD", legacySchemas, generatedSchemas);
+  if (route.publicUrl === "/contato") compare(publicUrl, "formulário", formDetails(legacy), formDetails(generated));
+}
+
+async function listHtmlFiles(directory, prefix = "") {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const relative = path.posix.join(prefix, entry.name);
+    if (entry.isDirectory()) files.push(...await listHtmlFiles(path.join(directory, entry.name), relative));
+    if (entry.isFile() && entry.name.endsWith(".html")) files.push(relative);
+  }
+  return files;
+}
+
+const generatedHtml = (await listHtmlFiles(path.join(root, "_site"))).sort();
+const expectedHtml = routeData.map((route) => route.outputFile.replaceAll("\\", "/")).sort();
+compare("_site", "conjunto de páginas HTML", expectedHtml, generatedHtml);
+
+const sitemap = await readFile(path.join(root, "_site", "sitemap.xml"), "utf8");
+const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+const expectedSitemapUrls = routeData
+  .filter((route) => route.indexable && route.publicUrl)
+  .map((route) => `${siteUrl}${route.publicUrl}`);
+compare("/sitemap.xml", "URLs indexáveis", expectedSitemapUrls, sitemapUrls);
+if (sitemapUrls.some((url) => url.includes(".html"))) errors.push("/sitemap.xml: contém URL com .html");
+if (sitemapUrls.some((url) => /pages\.dev/i.test(url))) errors.push("/sitemap.xml: contém URL de preview");
+
+const robots = (await readFile(path.join(root, "_site", "robots.txt"), "utf8")).trim();
+const expectedRobots = `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml`;
+if (robots.replaceAll("\r\n", "\n") !== expectedRobots) errors.push("/robots.txt: regras divergentes do baseline");
+
 for (const reference of assetReferences) {
   try {
     const fileStat = await stat(path.join(root, "_site", reference.slice(1)));
@@ -373,4 +497,5 @@ if (errors.length) {
 
 for (const route of articleRoutes) console.log(`Equivalente: ${route.publicUrl}`);
 for (const route of categoryRoutes) console.log(`Equivalente: ${route.publicUrl}`);
-console.log(`Saída válida: ${articleRoutes.length} artigos, ${categoryRoutes.length} categorias/listagens, ${assetReferences.size} assets referenciados e zero regressões.`);
+for (const route of otherRoutes) console.log(`Equivalente: ${route.publicUrl ?? "/404"}`);
+console.log(`Saída válida: ${routeData.length} páginas, ${expectedSitemapUrls.length} URLs indexáveis, ${routeData.filter((route) => !route.indexable).length} páginas noindex, ${assetReferences.size} assets referenciados e zero regressões.`);

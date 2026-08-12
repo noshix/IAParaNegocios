@@ -1,0 +1,24 @@
+---
+layout: layouts/page.njk
+title: IA para seu Negócio
+seoTitle: IA para seu Negócio | IA Para Negócios
+description: Veja como IA e automação podem ser aplicadas em processos reais de diferentes tipos de pequenas empresas.
+publicUrl: /ia-para-negocios
+permalink: /ia-para-negocios.html
+canonical: https://iaparanegocios.shop/ia-para-negocios
+ogType: website
+schemaType: WebPage
+noindex: false
+kicker: Por segmento
+heading: IA para seu Negócio
+lead: Veja como IA e automação podem ser aplicadas em processos reais de diferentes tipos de pequenas empresas.
+breadcrumbs:
+  - name: Início
+    url: /
+  - name: IA por negócio
+    url: /ia-para-negocios
+    current: true
+---
+<section class="section-sm"><div class="container"><div class="grid grid-3">
+{% for segmentId in segmentHubOrder %}{% set segment = segments | findById(segmentId) %}<a class="card" href="{{ segment.publicUrl }}"><div class="icon" aria-hidden="true">{{ segment.icon }}</div><h2>{{ segment.name }}</h2><p>{{ segment.description }}</p><span class="card-link">Abrir →</span></a>{% endfor %}
+</div></div></section>

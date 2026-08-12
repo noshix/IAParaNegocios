@@ -1,0 +1,14 @@
+---
+layout: layouts/base.njk
+---
+<section class="page-hero"><div class="container">
+  {% include "partials/breadcrumb.njk" %}
+  <div class="kicker">IA por segmento</div>
+  <h1><span aria-hidden="true">{{ segment.icon }}</span> {{ segment.heading }}</h1>
+  <p class="lead">{{ segment.description }}</p>
+</div></section>
+<section class="section-sm"><div class="container"><div class="grid grid-3">
+  {% for card in segment.cards %}
+    <div class="card"><div class="icon" aria-hidden="true">{{ card.icon }}</div><h2>{{ card.title }}</h2><p>{{ card.description }}</p></div>
+  {% endfor %}
+</div><div class="cta section-cta"><h2>{{ segment.ctaTitle }}</h2><p>Começamos pelo atendimento atual e mapeamos onde existe repetição ou atraso.</p><a class="btn btn-accent" href="/contato">Falar sobre meu negócio</a></div></div></section>

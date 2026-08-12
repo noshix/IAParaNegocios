@@ -1,0 +1,92 @@
+[
+  {
+    "id": "barbearia",
+    "name": "Barbearias",
+    "heading": "IA para barbearias",
+    "seoTitle": "IA para Barbearias | IA Para Negócios",
+    "description": "Agendamento, confirmação, perguntas frequentes, campanhas e pós-atendimento.",
+    "icon": "💈",
+    "publicUrl": "/ia-para/barbearia",
+    "cards": [
+      { "icon": "💬", "title": "Atendimento", "description": "Responda dúvidas sobre serviços, preços, endereço e horários antes de encaminhar casos específicos para a equipe." },
+      { "icon": "📅", "title": "Agendamento", "description": "Colete serviço, profissional, dia e período desejados e envie lembretes para reduzir faltas." },
+      { "icon": "📈", "title": "Pós-atendimento", "description": "Organize pedidos de avaliação e lembretes de retorno sem disparar mensagens fora de contexto." }
+    ],
+    "ctaTitle": "Quer desenhar um fluxo para sua barbearia?"
+  },
+  {
+    "id": "clinica",
+    "name": "Clínicas",
+    "heading": "IA para clínicas",
+    "seoTitle": "IA para Clínicas | IA Para Negócios",
+    "description": "Informações, pré-atendimento, lembretes e organização de solicitações.",
+    "icon": "🩺",
+    "publicUrl": "/ia-para/clinica",
+    "cards": [
+      { "icon": "💬", "title": "Informações administrativas", "description": "Responda localização, convênios aceitos, documentos e horários sem automatizar orientação clínica." },
+      { "icon": "📅", "title": "Agenda", "description": "Organize pedidos de agendamento, confirmação, lembrete e reagendamento antes do atendimento humano." },
+      { "icon": "🔒", "title": "Encaminhamento seguro", "description": "Direcione dúvidas médicas, urgências e dados sensíveis para profissionais e canais apropriados." }
+    ],
+    "ctaTitle": "Quer desenhar um fluxo para sua clínica?"
+  },
+  {
+    "id": "loja",
+    "name": "Lojas",
+    "heading": "IA para lojas",
+    "seoTitle": "IA para Lojas | IA Para Negócios",
+    "description": "Atendimento, descrição de produtos, pós-venda e recuperação de contatos.",
+    "icon": "🛍️",
+    "publicUrl": "/ia-para/loja",
+    "cards": [
+      { "icon": "💬", "title": "Catálogo e dúvidas", "description": "Organize respostas sobre produtos, tamanhos, formas de pagamento e entrega usando dados atualizados da loja." },
+      { "icon": "📦", "title": "Disponibilidade", "description": "Colete o produto desejado e consulte a equipe quando estoque, variações ou prazo exigirem confirmação." },
+      { "icon": "📈", "title": "Pós-venda", "description": "Prepare acompanhamento de pedidos, trocas, avaliações e reativação sem repetir ofertas indiscriminadamente." }
+    ],
+    "ctaTitle": "Quer desenhar um fluxo para sua loja?"
+  },
+  {
+    "id": "oficina",
+    "name": "Oficinas",
+    "heading": "IA para oficinas",
+    "seoTitle": "IA para Oficinas | IA Para Negócios",
+    "description": "Triagem inicial, coleta de dados do veículo, orçamento e status do serviço.",
+    "icon": "🔧",
+    "publicUrl": "/ia-para/oficina",
+    "cards": [
+      { "icon": "🚗", "title": "Entrada do veículo", "description": "Colete modelo, ano, quilometragem, sintoma e disponibilidade antes de a equipe avaliar o caso." },
+      { "icon": "🧾", "title": "Andamento do serviço", "description": "Organize avisos sobre orçamento, autorização, peças e previsão de entrega sem prometer prazos automaticamente." },
+      { "icon": "🔔", "title": "Manutenção", "description": "Prepare lembretes de revisão e pós-serviço com base no histórico registrado pela oficina." }
+    ],
+    "ctaTitle": "Quer desenhar um fluxo para sua oficina?"
+  },
+  {
+    "id": "restaurante",
+    "name": "Restaurantes",
+    "heading": "IA para restaurantes",
+    "seoTitle": "IA para Restaurantes | IA Para Negócios",
+    "description": "Reservas, cardápio, dúvidas, pedidos e relacionamento com clientes.",
+    "icon": "🍽️",
+    "publicUrl": "/ia-para/restaurante",
+    "cards": [
+      { "icon": "💬", "title": "Informações rápidas", "description": "Responda horários, endereço, cardápio, retirada e regras de reserva com informações mantidas pela equipe." },
+      { "icon": "📅", "title": "Reservas", "description": "Colete data, horário, número de pessoas e contato antes de confirmar a disponibilidade." },
+      { "icon": "⭐", "title": "Avaliações", "description": "Organize pedidos de feedback e encaminhe reclamações para tratamento humano sem respostas automáticas genéricas." }
+    ],
+    "ctaTitle": "Quer desenhar um fluxo para seu restaurante?"
+  },
+  {
+    "id": "salao",
+    "name": "Salões",
+    "heading": "IA para salões",
+    "seoTitle": "IA para Salões | IA Para Negócios",
+    "description": "Agenda, lembretes, dúvidas sobre serviços e reativação de clientes.",
+    "icon": "✂️",
+    "publicUrl": "/ia-para/salao",
+    "cards": [
+      { "icon": "💬", "title": "Atendimento", "description": "Organize dúvidas sobre procedimentos, duração, profissionais e cuidados antes do agendamento." },
+      { "icon": "📅", "title": "Agenda", "description": "Colete o serviço desejado e envie confirmações e lembretes respeitando o tempo de cada procedimento." },
+      { "icon": "📈", "title": "Relacionamento", "description": "Planeje retornos, divulgue horários disponíveis e mantenha a revisão humana em campanhas." }
+    ],
+    "ctaTitle": "Quer desenhar um fluxo para seu salão?"
+  }
+]

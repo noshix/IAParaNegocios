@@ -1,0 +1,18 @@
+---
+layout: layouts/base.njk
+---
+<section class="page-hero">
+  <div class="container{% if heroContainerClass %} {{ heroContainerClass }}{% endif %}"{% if heroContainerStyle %} style="{{ heroContainerStyle }}"{% endif %}>
+    {% if breadcrumbs and breadcrumbs.length %}{% include "partials/breadcrumb.njk" %}{% endif %}
+    {% if eyebrow %}<span class="eyebrow">{{ eyebrow }}</span>{% endif %}
+    {% if kicker %}<div class="kicker">{{ kicker }}</div>{% endif %}
+    <h1>{{ heading }}</h1>
+    {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
+    {% if heroActions %}
+      <div class="hero-actions"{% if heroActionsCentered %} style="justify-content:center"{% endif %}>
+        {% for action in heroActions %}<a class="btn {{ action.className }}" href="{{ action.url }}">{{ action.label }}</a>{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{{ content | safe }}

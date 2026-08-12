@@ -4,7 +4,7 @@
   <div class="article-thumb"><span class="mini-tag">{{ articleCategory.name }}</span></div>
   <div class="article-body">
     <div class="meta"><span>Leitura prática</span><span>•</span><span>{{ articleCategory.name }}</span></div>
-    <h2>{{ articleData.title }}</h2>
+    {% if articleHeadingLevel == 3 %}<h3>{{ articleData.title }}</h3>{% else %}<h2>{{ articleData.title }}</h2>{% endif %}
     <p>{{ articleData.excerpt }}</p>
     <a class="card-link" href="{{ articleData.publicUrl }}">Ler artigo →</a>
   </div>

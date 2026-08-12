@@ -82,6 +82,35 @@
       }
     ]
   },
+  "marketing": {
+    "id": "marketing",
+    "name": "IA para Marketing",
+    "title": "IA para Marketing",
+    "seoTitle": "IA para Marketing | IA Para Negócios",
+    "description": "Transforme ideias em rascunhos de conteúdo, campanhas e descrições com mais velocidade — sem publicar no automático.",
+    "kicker": "Conteúdo",
+    "publicUrl": "/marketing",
+    "supportingCards": [
+      {
+        "icon": "📸",
+        "title": "Posts para Instagram",
+        "description": "Use IA para estruturar pautas e legendas adaptadas ao seu público.",
+        "publicUrl": "/artigos/chatgpt-pequena-empresa"
+      },
+      {
+        "icon": "🛒",
+        "title": "Descrições de produtos",
+        "description": "Crie rascunhos claros e orientados a benefícios.",
+        "publicUrl": "/artigos/chatgpt-pequena-empresa"
+      },
+      {
+        "icon": "🗓️",
+        "title": "Calendário de conteúdo",
+        "description": "Organize temas e frequência antes de produzir.",
+        "publicUrl": "/artigos/chatgpt-pequena-empresa"
+      }
+    ]
+  },
   "whatsapp-ia": {
     "id": "whatsapp-ia",
     "name": "WhatsApp + IA",

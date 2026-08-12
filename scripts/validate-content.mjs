@@ -76,12 +76,13 @@ function visitUrls(value, label) {
   }
 }
 
-const [site, authors, categories, navigation, routes] = await Promise.all([
+const [site, authors, categories, navigation, routes, segments] = await Promise.all([
   readJson("src/_data/site.json"),
   readJson("src/_data/authors.json"),
   readJson("src/_data/categories.json"),
   readJson("src/_data/navigation.json"),
-  readJson("src/_data/routes.json")
+  readJson("src/_data/routes.json"),
+  readJson("src/_data/segments.json")
 ]);
 
 if (site) {
@@ -95,6 +96,7 @@ if (site) {
 
 if (navigation) visitUrls(navigation, "navigation.json");
 if (categories) visitUrls(categories, "categories.json");
+if (segments) visitUrls(segments, "segments.json");
 
 const categoryEntries = Object.entries(categories ?? {});
 const categoryIds = categoryEntries.map(([, category]) => category.id).filter(Boolean);
@@ -140,16 +142,45 @@ if (routes) {
     let expectedSource = path.join(root, route.outputFile);
     if (route.source === "eleventy" && route.type === "article") {
       expectedSource = path.join(root, "src", "content", "articles", `${path.basename(route.outputFile, ".html")}.md`);
-    } else if (route.source === "eleventy" && ["category", "hub"].includes(route.type)) {
+    } else if (route.source === "eleventy" && categoryUrls.includes(route.publicUrl)) {
       expectedSource = path.join(root, "src", "content", "categories", "categories.njk");
+    } else if (route.source === "eleventy" && route.type === "segment") {
+      expectedSource = path.join(root, "src", "content", "segments", "segments.njk");
     } else if (route.source === "eleventy") {
-      errors.push(`routes.json: tipo Eleventy ainda não suportado (${route.type}: ${route.publicUrl})`);
+      const pageName = route.publicUrl === "/"
+        ? "index"
+        : route.publicUrl
+          ? path.basename(route.publicUrl)
+          : path.basename(route.outputFile, ".html");
+      expectedSource = path.join(root, "src", "content", "pages", `${pageName}.njk`);
     }
     try {
       await readFile(expectedSource);
     } catch {
       errors.push(`routes.json: fonte ${route.source} ausente para ${route.publicUrl ?? route.outputFile}`);
     }
+  }
+}
+
+const segmentIds = (segments ?? []).map((segment) => segment.id);
+const segmentUrls = (segments ?? []).map((segment) => segment.publicUrl);
+for (const duplicate of findDuplicates(segmentIds)) errors.push(`segments.json: segmento duplicado (${duplicate})`);
+for (const duplicate of findDuplicates(segmentUrls)) errors.push(`segments.json: URL duplicada (${duplicate})`);
+for (const [index, segment] of (segments ?? []).entries()) {
+  for (const field of ["id", "name", "heading", "seoTitle", "description", "icon", "publicUrl", "cards", "ctaTitle"]) {
+    if (!segment[field]) errors.push(`segments.json: segmento ${index + 1} sem ${field}`);
+  }
+  if (!Array.isArray(segment.cards) || segment.cards.length !== 3) {
+    errors.push(`segments.json: ${segment.id} deve preservar três cards`);
+  }
+  for (const [cardIndex, card] of (segment.cards ?? []).entries()) {
+    for (const field of ["icon", "title", "description"]) {
+      if (!card[field]) errors.push(`segments.json: card ${cardIndex + 1} de ${segment.id} sem ${field}`);
+    }
+  }
+  const route = routes?.find((item) => item.publicUrl === segment.publicUrl);
+  if (!route || route.source !== "eleventy" || route.type !== "segment" || route.indexable) {
+    errors.push(`segments.json: rota Eleventy noindex ausente para ${segment.id}`);
   }
 }
 
@@ -258,4 +289,4 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log(`Conteúdo válido: ${markdownFiles.length} artigo(s), ${routes.length} registro(s) de rota e zero duplicações.`);
+console.log(`Conteúdo válido: ${markdownFiles.length} artigo(s), ${categoryEntries.length} categoria(s), ${segments.length} segmento(s), ${routes.length} rota(s) e zero duplicações.`);

@@ -34,6 +34,12 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("favicon.svg");
 
   eleventyConfig.addFilter("json", (value) => JSON.stringify(value));
+  eleventyConfig.addFilter("findArticle", (items, id) => (
+    (items ?? []).find((item) => item.data.id === id)
+  ));
+  eleventyConfig.addFilter("findById", (items, id) => (
+    (items ?? []).find((item) => item.id === id)
+  ));
 
   eleventyConfig.addCollection("articles", articles);
   eleventyConfig.addCollection("featuredArticles", (collectionApi) => (

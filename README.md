@@ -5,16 +5,17 @@ Portal brasileiro sobre inteligência artificial, automação, WhatsApp, vendas 
 - Domínio: [iaparanegocios.shop](https://iaparanegocios.shop)
 - Repositório: `noshix/IAParaNegocios`
 - Hospedagem: Cloudflare Pages
-- Arquitetura: HTML, CSS e JavaScript estáticos
+- Arquitetura: Eleventy com saída HTML, CSS e JavaScript estáticos
 
 ## Estrutura
 
-- `index.html` e demais arquivos HTML na raiz: páginas principais.
-- `artigos/`: artigos publicados.
-- `ia-para/`: páginas por segmento de negócio.
+- `src/content/`: artigos Markdown, páginas, categorias e segmentos gerados.
+- `src/_data/`: marca, navegação, categorias, segmentos e contrato de rotas.
+- `src/_includes/`: layouts, partials e schemas compartilhados.
 - `assets/css/styles.css`: estilos compartilhados.
 - `assets/js/main.js`: menu, navegação, formulário e ano do rodapé.
-- `docs/`: inventário de URLs e dívida editorial.
+- `_site/`: saída completa do build; ignorada pelo Git.
+- HTMLs na raiz, `artigos/` e `ia-para/`: baselines legados temporários.
 
 ## Executar localmente
 
@@ -28,9 +29,9 @@ Abra `http://localhost:8000/`. Antes de enviar mudanças, verifique desktop, mob
 
 Os arquivos físicos continuam usando a extensão `.html`, mas as URLs públicas oficiais não usam extensão, como `/contato` e `/artigos/automatizar-atendimento-whatsapp-ia`. O servidor simples do Python não reproduz a normalização do Cloudflare Pages; para testes locais, acesse os arquivos `.html` diretamente ou use o preview do Cloudflare para validar as rotas finais.
 
-## Migração Eleventy (V2.1A–V2.1C)
+## Migração Eleventy (V2.1A–V2.1D)
 
-Existe uma arquitetura Eleventy em paralelo ao site legado para validar a publicação por Markdown. Nesta fase, os seis artigos e cinco páginas editoriais de categoria/listagem são gerados em `_site/`; os HTMLs da raiz continuam sendo a fonte usada pelo Cloudflare Pages.
+O Eleventy gera todo o site em `_site/`, incluindo 26 páginas, sitemap e robots. Os HTMLs legados permanecem somente como baseline de validação, mas a configuração atual do Cloudflare Pages ainda publica a raiz até o cutover da V2.1E.
 
 Use Node 22 conforme `.node-version` e execute:
 
@@ -41,7 +42,7 @@ npm run build
 npm run validate
 ```
 
-`npm run build` valida os metadados, gera os artigos e listagens migrados em `_site/` e compara cada saída semanticamente com seu HTML legado. A configuração de deploy ainda não deve apontar para `_site`. Consulte `docs/ELEVENTY_MIGRATION.md` antes de migrar outro tipo de página.
+`npm run build` valida metadados e rotas, gera o site completo e compara cada página semanticamente com seu HTML legado. A configuração de deploy ainda não deve apontar para `_site`. Consulte `docs/ELEVENTY_MIGRATION.md` antes do cutover.
 
 ## Deploy no Cloudflare Pages
 
