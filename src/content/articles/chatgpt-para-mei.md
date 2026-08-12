@@ -15,6 +15,7 @@ tags:
 excerpt: Um ponto de partida simples para usar IA na rotina de quem trabalha por conta.
 featured: false
 noindex: false
+legacyOrder: 3
 formatLabel: Guia prático
 ---
 

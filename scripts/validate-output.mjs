@@ -58,6 +58,10 @@ function articleText(html) {
   return plainText(html.match(/<article\b[^>]*class=["'][^"']*\bprose\b[^"']*["'][^>]*>([\s\S]*?)<\/article>/i)?.[1] ?? "");
 }
 
+function mainText(html) {
+  return plainText(html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? "");
+}
+
 function parseJsonLd(html, publicUrl, source) {
   return [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
     .map((match, index) => {
@@ -124,6 +128,46 @@ function ctas(html, publicUrl) {
     .filter(Boolean);
 }
 
+function socialMetadata(html) {
+  return {
+    ogType: meta(html, "property", "og:type"),
+    ogTitle: meta(html, "property", "og:title"),
+    ogDescription: meta(html, "property", "og:description"),
+    ogUrl: meta(html, "property", "og:url"),
+    twitterCard: meta(html, "name", "twitter:card"),
+    twitterTitle: meta(html, "name", "twitter:title"),
+    twitterDescription: meta(html, "name", "twitter:description")
+  };
+}
+
+function cardDetails(html, publicUrl) {
+  const matches = [];
+
+  for (const match of html.matchAll(/<article\b([^>]*)>([\s\S]*?)<\/article>/gi)) {
+    const openingTag = `<article${match[1]}>`;
+    const classes = (attribute(openingTag, "class") ?? "").split(/\s+/).filter(Boolean);
+    if (!classes.includes("card")) continue;
+    const linkTag = match[2].match(/<a\b[^>]*class=["'][^"']*\bcard-link\b[^"']*["'][^>]*>/i)?.[0];
+    matches.push({ index: match.index, tag: "article", openingTag, body: match[2], full: match[0], linkTag });
+  }
+
+  for (const match of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    const openingTag = `<a${match[1]}>`;
+    const classes = (attribute(openingTag, "class") ?? "").split(/\s+/).filter(Boolean);
+    if (!classes.includes("card")) continue;
+    matches.push({ index: match.index, tag: "a", openingTag, body: match[2], full: match[0], linkTag: openingTag });
+  }
+
+  return matches.sort((left, right) => left.index - right.index).map((card) => ({
+    tag: card.tag,
+    classes: (attribute(card.openingTag, "class") ?? "").split(/\s+/).filter(Boolean).sort(),
+    title: plainText(card.body.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i)?.[1] ?? ""),
+    description: plainText(card.body.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? ""),
+    url: normalizeHref(attribute(card.linkTag ?? "", "href"), publicUrl),
+    structuralClasses: structureSignature(card.full).classes
+  }));
+}
+
 function structureSignature(html) {
   const classes = {};
   for (const tag of html.match(/<[a-z][^>]*>/gi) ?? []) {
@@ -161,6 +205,12 @@ function essentialSchema(schemas, publicUrl, source) {
   };
 }
 
+function essentialCategorySchema(schemas, publicUrl, source) {
+  const breadcrumbList = schemas.find((schema) => schema["@type"] === "BreadcrumbList");
+  if (!breadcrumbList) pageError(publicUrl, `BreadcrumbList schema ausente em ${source}`);
+  return breadcrumbList?.itemListElement;
+}
+
 function compare(publicUrl, label, legacyValue, generatedValue) {
   if (JSON.stringify(legacyValue) !== JSON.stringify(generatedValue)) {
     pageError(publicUrl, `${label} diverge do legado`);
@@ -174,6 +224,7 @@ if (duplicateRoutes.length) errors.push(`Rota duplicada (${[...new Set(duplicate
 
 const knownRoutes = new Set(routeData.map((route) => route.publicUrl).filter(Boolean));
 const articleRoutes = routeData.filter((route) => route.type === "article" && route.source === "eleventy");
+const categoryRoutes = routeData.filter((route) => ["category", "hub"].includes(route.type) && route.source === "eleventy");
 const generatedArticleFiles = (await readdir(path.join(root, "_site", "artigos")))
   .filter((file) => file.endsWith(".html"))
   .sort();
@@ -183,6 +234,39 @@ if (JSON.stringify(generatedArticleFiles) !== JSON.stringify(expectedArticleFile
 }
 
 const assetReferences = new Set();
+
+function validateGeneratedPage(html, publicUrl) {
+  const expectedCanonical = `${siteUrl}${publicUrl}`;
+  const generatedCanonical = canonical(html);
+  const h1Count = (html.match(/<h1\b/gi) ?? []).length;
+
+  if (generatedCanonical !== expectedCanonical) pageError(publicUrl, `canonical incorreto (${generatedCanonical})`);
+  if (generatedCanonical?.includes(".html")) pageError(publicUrl, "canonical contém .html");
+  if (h1Count !== 1) pageError(publicUrl, `quantidade de H1 inválida (${h1Count})`);
+
+  for (const tag of html.match(/<a\b[^>]*>/gi) ?? []) {
+    const href = attribute(tag, "href");
+    if (!href || /^(?:mailto:|tel:|javascript:)/i.test(href)) continue;
+    const resolved = new URL(href, `${siteUrl}${publicUrl}`);
+    if (resolved.origin !== siteUrl) continue;
+    if (resolved.pathname.endsWith(".html")) pageError(publicUrl, `link interno público contém .html (${href})`);
+    const pathname = resolved.pathname.replace(/\/index(?:\.html)?$/, "/").replace(/\.html$/, "");
+    if (!knownRoutes.has(pathname)) pageError(publicUrl, `link interno aponta para rota não inventariada (${href})`);
+    if (resolved.hash && pathname === publicUrl) {
+      const id = decodeURIComponent(resolved.hash.slice(1)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (!new RegExp(`\\bid=["']${id}["']`, "i").test(html)) {
+        pageError(publicUrl, `âncora interna inexistente (${href})`);
+      }
+    }
+  }
+
+  for (const tag of html.match(/<(?:link|script|img)\b[^>]*>/gi) ?? []) {
+    const reference = attribute(tag, "href") ?? attribute(tag, "src");
+    if (reference?.startsWith("/assets/") || reference === "/favicon.svg") assetReferences.add(reference);
+  }
+
+  return generatedCanonical;
+}
 
 for (const route of articleRoutes) {
   const publicUrl = route.publicUrl;
@@ -200,39 +284,13 @@ for (const route of articleRoutes) {
     continue;
   }
 
-  const expectedCanonical = `${siteUrl}${publicUrl}`;
-  const generatedCanonical = canonical(generated);
-  const h1Count = (generated.match(/<h1\b/gi) ?? []).length;
+  const generatedCanonical = validateGeneratedPage(generated, publicUrl);
   const generatedSchemas = parseJsonLd(generated, publicUrl, "gerado");
   const legacySchemas = parseJsonLd(legacy, publicUrl, "legado");
   const articleSchema = generatedSchemas.find((schema) => schema["@type"] === "Article");
 
-  if (generatedCanonical !== expectedCanonical) pageError(publicUrl, `canonical incorreto (${generatedCanonical})`);
-  if (generatedCanonical?.includes(".html")) pageError(publicUrl, "canonical contém .html");
-  if (h1Count !== 1) pageError(publicUrl, `quantidade de H1 inválida (${h1Count})`);
   if (articleSchema?.datePublished || articleSchema?.dateModified) {
     pageError(publicUrl, "Article schema legacy-undated contém data editorial");
-  }
-
-  for (const tag of generated.match(/<a\b[^>]*>/gi) ?? []) {
-    const href = attribute(tag, "href");
-    if (!href || /^(?:mailto:|tel:|javascript:)/i.test(href)) continue;
-    const resolved = new URL(href, `${siteUrl}${publicUrl}`);
-    if (resolved.origin !== siteUrl) continue;
-    if (resolved.pathname.endsWith(".html")) pageError(publicUrl, `link interno público contém .html (${href})`);
-    const pathname = resolved.pathname.replace(/\/index(?:\.html)?$/, "/").replace(/\.html$/, "");
-    if (!knownRoutes.has(pathname)) pageError(publicUrl, `link interno aponta para rota não inventariada (${href})`);
-    if (resolved.hash && pathname === publicUrl) {
-      const id = decodeURIComponent(resolved.hash.slice(1)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      if (!new RegExp(`\\bid=["']${id}["']`, "i").test(generated)) {
-        pageError(publicUrl, `âncora interna inexistente (${href})`);
-      }
-    }
-  }
-
-  for (const tag of generated.match(/<(?:link|script|img)\b[^>]*>/gi) ?? []) {
-    const reference = attribute(tag, "href") ?? attribute(tag, "src");
-    if (reference?.startsWith("/assets/") || reference === "/favicon.svg") assetReferences.add(reference);
   }
 
   compare(publicUrl, "URL pública/canonical", canonical(legacy), generatedCanonical);
@@ -247,6 +305,55 @@ for (const route of articleRoutes) {
   compare(publicUrl, "CTAs", ctas(legacy, publicUrl), ctas(generated, publicUrl));
   compare(publicUrl, "classes/estrutura", structureSignature(legacy), structureSignature(generated));
   compare(publicUrl, "JSON-LD essencial", essentialSchema(legacySchemas, publicUrl, "legado"), essentialSchema(generatedSchemas, publicUrl, "gerado"));
+}
+
+for (const route of categoryRoutes) {
+  const publicUrl = route.publicUrl;
+  const outputPath = path.join(root, "_site", route.outputFile);
+  const legacyPath = path.join(root, route.outputFile);
+  let generated;
+  let legacy;
+
+  try {
+    [generated, legacy] = await Promise.all([
+      readFile(outputPath, "utf8"),
+      readFile(legacyPath, "utf8")
+    ]);
+  } catch (error) {
+    pageError(publicUrl, `arquivo de categoria gerado ou baseline ausente (${error.message})`);
+    continue;
+  }
+
+  const generatedCanonical = validateGeneratedPage(generated, publicUrl);
+  const generatedSchemas = parseJsonLd(generated, publicUrl, "gerado");
+  const legacySchemas = parseJsonLd(legacy, publicUrl, "legado");
+  const generatedCards = cardDetails(generated, publicUrl);
+  const legacyCards = cardDetails(legacy, publicUrl);
+  const generatedArticleUrls = generatedCards.filter((card) => card.tag === "article").map((card) => card.url);
+
+  for (const duplicate of generatedArticleUrls.filter((url, index, all) => all.indexOf(url) !== index)) {
+    pageError(publicUrl, `artigo duplicado na listagem (${duplicate})`);
+  }
+  for (const card of generatedCards) {
+    if (!card.url || !knownRoutes.has(card.url.split(/[?#]/)[0])) {
+      pageError(publicUrl, `card aponta para rota inexistente (${card.url})`);
+    }
+  }
+
+  compare(publicUrl, "URL pública/canonical", canonical(legacy), generatedCanonical);
+  compare(publicUrl, "title", title(legacy), title(generated));
+  compare(publicUrl, "description", meta(legacy, "name", "description"), meta(generated, "name", "description"));
+  compare(publicUrl, "robots", meta(legacy, "name", "robots"), meta(generated, "name", "robots"));
+  compare(publicUrl, "Open Graph/Twitter", socialMetadata(legacy), socialMetadata(generated));
+  compare(publicUrl, "H1 e headings", headings(legacy), headings(generated));
+  compare(publicUrl, "texto principal", mainText(legacy), mainText(generated));
+  compare(publicUrl, "breadcrumb HTML", breadcrumb(legacy, publicUrl), breadcrumb(generated, publicUrl));
+  compare(publicUrl, "cards", legacyCards, generatedCards);
+  compare(publicUrl, "links internos", linkDetails(legacy, publicUrl, "internal"), linkDetails(generated, publicUrl, "internal"));
+  compare(publicUrl, "links externos", linkDetails(legacy, publicUrl, "external"), linkDetails(generated, publicUrl, "external"));
+  compare(publicUrl, "CTAs", ctas(legacy, publicUrl), ctas(generated, publicUrl));
+  compare(publicUrl, "classes/estrutura", structureSignature(legacy), structureSignature(generated));
+  compare(publicUrl, "JSON-LD essencial", essentialCategorySchema(legacySchemas, publicUrl, "legado"), essentialCategorySchema(generatedSchemas, publicUrl, "gerado"));
 }
 
 for (const reference of assetReferences) {
@@ -265,4 +372,5 @@ if (errors.length) {
 }
 
 for (const route of articleRoutes) console.log(`Equivalente: ${route.publicUrl}`);
-console.log(`Saída válida: ${articleRoutes.length} artigos, ${assetReferences.size} assets referenciados e zero regressões.`);
+for (const route of categoryRoutes) console.log(`Equivalente: ${route.publicUrl}`);
+console.log(`Saída válida: ${articleRoutes.length} artigos, ${categoryRoutes.length} categorias/listagens, ${assetReferences.size} assets referenciados e zero regressões.`);

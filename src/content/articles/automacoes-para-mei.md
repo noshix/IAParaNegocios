@@ -14,6 +14,7 @@ tags:
 excerpt: Ideias para reduzir tarefas repetitivas com formulários, agenda, mensagens e integrações.
 featured: false
 noindex: false
+legacyOrder: 1
 formatLabel: Guia prático
 ---
 

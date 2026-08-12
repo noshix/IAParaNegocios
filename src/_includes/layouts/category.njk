@@ -1,0 +1,29 @@
+---
+layout: layouts/base.njk
+---
+<section class="page-hero">
+  <div class="container">
+    {% include "partials/breadcrumb.njk" %}
+    <div class="kicker">{{ categoryPage.kicker }}</div>
+    <h1>{{ categoryPage.title }}</h1>
+    <p class="lead">{{ categoryPage.description }}</p>
+  </div>
+</section>
+<section class="section-sm">
+  <div class="container">
+    <div class="grid grid-3">
+      {% for article in collections.articlesByCategory[categoryPage.id] %}
+        {% include "partials/article-card.njk" %}
+      {% endfor %}
+      {% for card in categoryPage.supportingCards %}
+        {% include "partials/topic-card.njk" %}
+      {% endfor %}
+    </div>
+    {% if categoryPage.cta %}
+      <div style="margin-top:36px" class="cta">
+        <h2>{{ categoryPage.cta.title }}</h2>
+        <p>{{ categoryPage.cta.description }}</p>
+      </div>
+    {% endif %}
+  </div>
+</section>

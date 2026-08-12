@@ -14,6 +14,7 @@ tags:
 excerpt: Aplicações simples em atendimento, vendas, conteúdo, organização e rotina.
 featured: false
 noindex: false
+legacyOrder: 2
 formatLabel: Guia prático
 ---
 

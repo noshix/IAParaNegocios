@@ -1,0 +1,11 @@
+{% set articleData = article.data %}
+{% set articleCategory = categories[articleData.category] %}
+<article class="card article-card">
+  <div class="article-thumb"><span class="mini-tag">{{ articleCategory.name }}</span></div>
+  <div class="article-body">
+    <div class="meta"><span>Leitura prática</span><span>•</span><span>{{ articleCategory.name }}</span></div>
+    <h2>{{ articleData.title }}</h2>
+    <p>{{ articleData.excerpt }}</p>
+    <a class="card-link" href="{{ articleData.publicUrl }}">Ler artigo →</a>
+  </div>
+</article>

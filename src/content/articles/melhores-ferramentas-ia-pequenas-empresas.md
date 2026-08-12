@@ -14,6 +14,7 @@ tags:
 excerpt: Como escolher ferramentas úteis sem montar uma pilha cara e complicada.
 featured: false
 noindex: false
+legacyOrder: 1
 formatLabel: Guia prático
 ---
 

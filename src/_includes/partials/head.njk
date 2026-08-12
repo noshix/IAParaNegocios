@@ -4,7 +4,7 @@
 <meta name="description" content="{{ description }}">
 {% if noindex %}<meta name="robots" content="noindex,follow">{% endif %}
 <link rel="canonical" href="{{ canonical }}">
-<meta property="og:type" content="article">
+<meta property="og:type" content="{{ ogType }}">
 <meta property="og:title" content="{{ seoTitle or title }}">
 <meta property="og:description" content="{{ description }}">
 <meta property="og:url" content="{{ canonical }}">
@@ -14,5 +14,5 @@
 <meta name="theme-color" content="{{ site.themeColor }}">
 <link rel="icon" href="{{ site.favicon }}" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/styles.css">
-{% include "schemas/article.njk" %}
+{% if schemaType == "Article" %}{% include "schemas/article.njk" %}{% endif %}
 {% include "schemas/breadcrumb.njk" %}

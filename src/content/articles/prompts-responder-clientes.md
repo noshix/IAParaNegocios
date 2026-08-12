@@ -15,6 +15,7 @@ tags:
 excerpt: Prompts prontos para responder dúvidas, objeções, atrasos e pedidos de orçamento.
 featured: false
 noindex: false
+legacyOrder: 1
 formatLabel: Guia prático
 ---
 

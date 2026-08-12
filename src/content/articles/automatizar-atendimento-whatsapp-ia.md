@@ -15,6 +15,8 @@ tags:
 excerpt: Um guia prático para entender fluxos, chatbots e inteligência artificial no atendimento.
 featured: false
 noindex: false
+legacyOrder: 1
+listings: [comece-aqui]
 formatLabel: Guia prático
 toc:
   - id: o-que-e

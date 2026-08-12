@@ -69,7 +69,7 @@ function visitUrls(value, label) {
   }
   if (!value || typeof value !== "object") return;
   for (const [key, item] of Object.entries(value)) {
-    if (key === "url" && typeof item === "string" && item.includes(".html")) {
+    if ((key === "url" || key.endsWith("Url")) && typeof item === "string" && item.includes(".html")) {
       errors.push(`${label}.${key}: link público contém .html (${item})`);
     }
     visitUrls(item, `${label}.${key}`);
@@ -94,6 +94,35 @@ if (site) {
 }
 
 if (navigation) visitUrls(navigation, "navigation.json");
+if (categories) visitUrls(categories, "categories.json");
+
+const categoryEntries = Object.entries(categories ?? {});
+const categoryIds = categoryEntries.map(([, category]) => category.id).filter(Boolean);
+const categoryUrls = categoryEntries.map(([, category]) => category.publicUrl).filter(Boolean);
+
+for (const duplicate of findDuplicates(categoryIds)) errors.push(`categories.json: categoria duplicada (${duplicate})`);
+for (const duplicate of findDuplicates(categoryUrls)) errors.push(`categories.json: URL de categoria duplicada (${duplicate})`);
+
+for (const [key, category] of categoryEntries) {
+  for (const field of ["id", "name", "title", "seoTitle", "description", "kicker", "publicUrl"]) {
+    if (!category[field]) errors.push(`categories.json: ${key} sem campo obrigatório (${field})`);
+  }
+  if (category.id !== key) errors.push(`categories.json: chave ${key} diverge do id (${category.id})`);
+  if (category.publicUrl && (category.publicUrl.includes(".html") || !category.publicUrl.startsWith("/") || category.publicUrl.endsWith("/"))) {
+    errors.push(`categories.json: URL pública inválida em ${key} (${category.publicUrl})`);
+  }
+  if (category.supportingCards !== undefined && !Array.isArray(category.supportingCards)) {
+    errors.push(`categories.json: supportingCards deve ser uma lista em ${key}`);
+  }
+  for (const [index, card] of (category.supportingCards ?? []).entries()) {
+    for (const field of ["icon", "title", "description", "publicUrl"]) {
+      if (!card[field]) errors.push(`categories.json: card ${index + 1} de ${key} sem ${field}`);
+    }
+  }
+  if (category.cta && (!category.cta.title || !category.cta.description)) {
+    errors.push(`categories.json: CTA incompleto em ${key}`);
+  }
+}
 
 if (routes) {
   const publicUrls = routes.map((route) => route.publicUrl).filter(Boolean);
@@ -108,9 +137,14 @@ if (routes) {
     }
     if (!route.outputFile?.endsWith(".html")) errors.push(`routes.json: outputFile inválido (${route.outputFile})`);
 
-    const expectedSource = route.source === "eleventy"
-      ? path.join(root, "src", "content", "articles", `${path.basename(route.outputFile, ".html")}.md`)
-      : path.join(root, route.outputFile);
+    let expectedSource = path.join(root, route.outputFile);
+    if (route.source === "eleventy" && route.type === "article") {
+      expectedSource = path.join(root, "src", "content", "articles", `${path.basename(route.outputFile, ".html")}.md`);
+    } else if (route.source === "eleventy" && ["category", "hub"].includes(route.type)) {
+      expectedSource = path.join(root, "src", "content", "categories", "categories.njk");
+    } else if (route.source === "eleventy") {
+      errors.push(`routes.json: tipo Eleventy ainda não suportado (${route.type}: ${route.publicUrl})`);
+    }
     try {
       await readFile(expectedSource);
     } catch {
@@ -119,10 +153,27 @@ if (routes) {
   }
 }
 
+for (const [key, category] of categoryEntries) {
+  const route = routes?.find((item) => item.publicUrl === category.publicUrl);
+  if (!route || route.source !== "eleventy" || !["category", "hub"].includes(route.type)) {
+    errors.push(`categories.json: rota Eleventy ausente para ${key} (${category.publicUrl})`);
+  }
+  const expectedOutput = `${category.publicUrl.slice(1)}.html`;
+  if (route && route.outputFile !== expectedOutput) {
+    errors.push(`categories.json: output divergente em ${key} (${route.outputFile})`);
+  }
+  for (const card of category.supportingCards ?? []) {
+    if (!routes?.some((item) => item.publicUrl === card.publicUrl)) {
+      errors.push(`categories.json: card de ${key} aponta para rota inexistente (${card.publicUrl})`);
+    }
+  }
+}
+
 const markdownDirectory = path.join(root, "src", "content");
 const markdownFiles = await findMarkdown(markdownDirectory);
 const ids = [];
 const slugs = [];
+const articles = [];
 
 for (const absoluteFile of markdownFiles) {
   const file = path.relative(root, absoluteFile).replaceAll("\\", "/");
@@ -142,11 +193,28 @@ for (const absoluteFile of markdownFiles) {
   const author = scalar(fields, "author");
   const category = scalar(fields, "category");
   const status = scalar(fields, "status");
+  const legacyOrderValue = scalar(fields, "legacyOrder");
+  const legacyOrder = Number(legacyOrderValue);
+  const listingsValue = scalar(fields, "listings");
+  let listings = [];
+
+  if (listingsValue) {
+    if (!/^\[[^\]]*\]$/.test(listingsValue)) {
+      errors.push(`${file}: listings deve usar uma lista YAML inline`);
+    } else {
+      listings = listingsValue.slice(1, -1).split(",").map((item) => item.trim()).filter(Boolean);
+    }
+  }
 
   if (id) ids.push(id);
   if (slug) slugs.push(slug);
   if (author && !authors?.[author]) errors.push(`${file}: autor inexistente (${author})`);
   if (category && !categories?.[category]) errors.push(`${file}: categoria inexistente (${category})`);
+  for (const listing of listings) {
+    if (!categories?.[listing]) errors.push(`${file}: listagem inexistente (${listing})`);
+  }
+  if (findDuplicates(listings).length) errors.push(`${file}: listagem repetida (${findDuplicates(listings).join(", ")})`);
+  if (listings.includes(category)) errors.push(`${file}: categoria principal repetida em listings (${category})`);
   if (fields.has("canonical")) errors.push(`${file}: canonical deve ser calculado, não declarado no Markdown`);
   if (slug.includes(".html") || slug.includes("/")) errors.push(`${file}: slug inválido (${slug})`);
 
@@ -157,14 +225,32 @@ for (const absoluteFile of markdownFiles) {
   if (status === "legacy-undated" && (/^datePublished:/m.test(frontMatterBlock) || /^dateModified:/m.test(frontMatterBlock))) {
     errors.push(`${file}: legacy-undated não pode declarar datePublished/dateModified`);
   }
+  if (status === "legacy-undated" && (!Number.isInteger(legacyOrder) || legacyOrder < 1)) {
+    errors.push(`${file}: legacy-undated deve declarar legacyOrder inteiro positivo`);
+  }
+  if (legacyOrderValue && (!Number.isInteger(legacyOrder) || legacyOrder < 1)) {
+    errors.push(`${file}: legacyOrder inválido (${legacyOrderValue})`);
+  }
 
   const publicUrl = `/artigos/${slug}`;
   const route = routes?.find((item) => item.publicUrl === publicUrl);
   if (!route || route.source !== "eleventy") errors.push(`${file}: rota Eleventy não registrada (${publicUrl})`);
+
+  articles.push({ id, file, category, listings, legacyOrder });
 }
 
 for (const duplicate of findDuplicates(ids)) errors.push(`Conteúdo com id duplicado (${duplicate})`);
 for (const duplicate of findDuplicates(slugs)) errors.push(`Conteúdo com slug duplicado (${duplicate})`);
+
+for (const [categoryId] of categoryEntries) {
+  const listedArticles = articles.filter((article) => article.category === categoryId || article.listings.includes(categoryId));
+  for (const duplicate of findDuplicates(listedArticles.map((article) => article.id))) {
+    errors.push(`Listagem ${categoryId}: artigo duplicado (${duplicate})`);
+  }
+  for (const duplicate of findDuplicates(listedArticles.map((article) => article.legacyOrder))) {
+    errors.push(`Listagem ${categoryId}: legacyOrder duplicado (${duplicate})`);
+  }
+}
 
 if (errors.length) {
   console.error(`Validação de conteúdo falhou com ${errors.length} erro(s):`);
