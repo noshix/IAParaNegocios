@@ -1,33 +1,33 @@
-# Migração do site para Eleventy
+# Arquitetura editorial com Eleventy
 
-## Arquitetura final da V2.1D
+## Arquitetura atual
 
 O site completo é gerado com Eleventy 3.1.6, Nunjucks, Markdown com YAML front matter e dados JSON. Node 22.16.0 é a versão de referência em `.node-version`; `package-lock.json` permanece versionado para builds reproduzíveis. `_site/` é descartável e não deve ser versionado.
 
-Os 26 registros de `routes.json` são produzidos pela nova arquitetura. Os HTMLs legados continuam no repositório somente como baseline de comparação e ainda são publicados pelo Cloudflare até o cutover controlado da V2.1E.
+Os 26 registros de `routes.json` são produzidos pela arquitetura e publicados a partir de `_site/`. Os HTMLs legados continuam no repositório como referência editorial temporária, mas não limitam a estrutura visual da V2.2.
 
 ## Estrutura e tipos de página
 
-- `src/content/articles/`: seis artigos Markdown, gerados com `layouts/article.njk`.
+- `src/content/articles/`: seis artigos Markdown gerados com `layouts/article.njk`.
 - `src/content/categories/`: seis categorias/hubs baseados em `categories.json` e `layouts/category.njk`.
 - `src/content/pages/`: home, hub por negócio, contato, serviços, institucionais, legais e 404.
 - `src/content/segments/`: seis páginas noindex geradas por `segments.json` e `layouts/segment.njk`.
 - `src/infrastructure/`: `robots.txt` e `sitemap.xml` gerados.
 - `src/_includes/`: layouts, partials e schemas compartilhados.
-- `scripts/`: validações de conteúdo, rotas, saída e equivalência com o legado.
+- `scripts/`: validações de conteúdo, rotas, saída e invariantes técnicos.
 
 Header, footer, navegação, head, breadcrumbs, cards e schemas não são duplicados nos arquivos de conteúdo.
 
-## Fonte única de verdade
+## Fontes únicas de verdade
 
 - `site.json`: marca, domínio e contatos.
 - `navigation.json`: menus desktop, mobile e rodapé.
 - `categories.json`: metadados e atalhos das categorias.
 - `segments.json`: conteúdo estruturado das páginas por segmento.
 - Markdown/front matter e páginas Nunjucks: conteúdo e metadados editoriais.
-- `routes.json`: contrato técnico de URL, arquivo de saída, tipo e indexabilidade; não armazena conteúdo.
+- `routes.json`: contrato técnico de URL, arquivo de saída, tipo e indexabilidade.
 
-A home busca título, excerpt, URL e categoria dos três guias diretamente em `collections.articles`. Listas de IDs guardam apenas a ordem histórica de apresentação. Cards temáticos permanecem dados de apresentação e não são tratados como artigos fictícios.
+A home obtém título, excerpt, URL e categoria dos três guias diretamente de `collections.articles`. Listas de IDs guardam apenas a ordem histórica de apresentação. Cards temáticos permanecem dados de apresentação e não são tratados como artigos fictícios.
 
 ## URLs, SEO e sitemap
 
@@ -41,7 +41,7 @@ Artigos `legacy-undated` não declaram `datePublished` nem `dateModified`. Datas
 
 Para editar conteúdo existente ou adicionar uma publicação aprovada:
 
-1. altere/crie o arquivo correspondente em `src/content/`;
+1. altere ou crie o arquivo correspondente em `src/content/`;
 2. use autores e categorias cadastrados nos dados centrais;
 3. registre qualquer URL nova em `routes.json` e no inventário humano;
 4. execute a instalação e o build reproduzível.
@@ -52,10 +52,10 @@ npm run build
 npm run validate
 ```
 
-`npm run build` valida conteúdo, gera `_site/` e compara todas as páginas com os baselines. As verificações cobrem rotas ausentes/inesperadas, duplicações, metadados, canonical, H1, JSON-LD, links, assets, formulário, categorias, autoria, sitemap, robots, noindex e equivalência estrutural.
+O build verifica rotas ausentes ou inesperadas, metadados, canonical, H1, JSON-LD, links, assets, formulário, autoria, sitemap, robots e noindex. O texto editorial continua protegido por uma comparação independente de ordem e markup com a referência legada. Classes, wrappers, whitespace e ordem puramente visual não fazem parte do contrato.
 
-## Diferenças intencionais e limitações
+## Contratos e limitações
 
-As diferenças aceitas são whitespace/formatação do HTML gerado e links internos absolutos (`/contato`) em vez de referências relativas (`../contato`); ambos resolvem para a mesma URL pública. Conteúdo, ordem, classes, comportamento e SEO permanecem equivalentes.
+Conteúdo editorial, URLs, SEO, links válidos, schemas, indexabilidade, sitemap, assets e acessibilidade essencial permanecem invariantes. Classes CSS, wrappers e composição visual podem evoluir sem atualizar os HTMLs legados.
 
-Antes do cutover ainda é necessário revisar a branch, gerar um preview controlado com `_site/`, confirmar a normalização HTTP/404 do Cloudflare e então alterar o build output. Não há busca, CMS, imagens editoriais, pipeline de CSS, datas editoriais comprovadas nem redesign. Essas melhorias ficam fora da V2.1D.
+Ainda não há busca, CMS, imagens editoriais, pipeline de CSS nem datas editoriais comprovadas. A fundação visual está documentada em `docs/DESIGN_SYSTEM.md`; layouts editoriais completos pertencem às próximas etapas da V2.2.

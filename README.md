@@ -12,53 +12,49 @@ Portal brasileiro sobre inteligência artificial, automação, WhatsApp, vendas 
 - `src/content/`: artigos Markdown, páginas, categorias e segmentos gerados.
 - `src/_data/`: marca, navegação, categorias, segmentos e contrato de rotas.
 - `src/_includes/`: layouts, partials e schemas compartilhados.
-- `assets/css/styles.css`: estilos compartilhados.
+- `assets/css/styles.css`: tokens, primitivas e estilos compartilhados.
 - `assets/js/main.js`: menu, navegação, formulário e ano do rodapé.
 - `_site/`: saída completa do build; ignorada pelo Git.
-- HTMLs na raiz, `artigos/` e `ia-para/`: baselines legados temporários.
+- HTMLs na raiz, `artigos/` e `ia-para/`: referências legadas temporárias.
 
 ## Executar localmente
 
-A versão legada atualmente publicada não possui etapa de compilação. Na raiz do repositório, execute:
-
-```powershell
-python -m http.server 8000
-```
-
-Abra `http://localhost:8000/`. Antes de enviar mudanças, verifique desktop, mobile, console, formulário, links internos e metadados afetados.
-
-Os arquivos físicos continuam usando a extensão `.html`, mas as URLs públicas oficiais não usam extensão, como `/contato` e `/artigos/automatizar-atendimento-whatsapp-ia`. O servidor simples do Python não reproduz a normalização do Cloudflare Pages; para testes locais, acesse os arquivos `.html` diretamente ou use o preview do Cloudflare para validar as rotas finais.
-
-## Migração Eleventy (V2.1A–V2.1D)
-
-O Eleventy gera todo o site em `_site/`, incluindo 26 páginas, sitemap e robots. Os HTMLs legados permanecem somente como baseline de validação, mas a configuração atual do Cloudflare Pages ainda publica a raiz até o cutover da V2.1E.
-
-Use Node 22 conforme `.node-version` e execute:
+Use Node 22.16.0 conforme `.node-version`. Na raiz do repositório, execute:
 
 ```powershell
 npm ci
 npm run dev
+```
+
+O Eleventy informa o endereço local no terminal. Antes de enviar mudanças, execute:
+
+```powershell
 npm run build
 npm run validate
 ```
 
-`npm run build` valida metadados e rotas, gera o site completo e compara cada página semanticamente com seu HTML legado. A configuração de deploy ainda não deve apontar para `_site`. Consulte `docs/ELEVENTY_MIGRATION.md` antes do cutover.
+Verifique desktop, mobile, console, formulário, links internos e metadados afetados. As URLs públicas não usam `.html`, como `/contato` e `/artigos/automatizar-atendimento-whatsapp-ia`.
+
+## Arquitetura e validação
+
+O Eleventy gera 26 páginas, `sitemap.xml`, `robots.txt` e assets em `_site/`. Os HTMLs legados permanecem como referência editorial temporária. O validador protege conteúdo, URLs, canonical, metadados, H1, links, schemas, indexabilidade, sitemap, robots, assets e formulário sem exigir classes, wrappers ou estrutura visual idênticos.
+
+Consulte [docs/ELEVENTY_MIGRATION.md](docs/ELEVENTY_MIGRATION.md) para os contratos da arquitetura, [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) para a fundação visual e [docs/URL_INVENTORY.md](docs/URL_INVENTORY.md) antes de alterar rotas.
 
 ## Deploy no Cloudflare Pages
 
-Conecte o projeto Pages ao repositório GitHub `noshix/IAParaNegocios` e use `main` como branch de produção. O site não usa framework:
+O projeto Pages usa o repositório `noshix/IAParaNegocios`, com `main` como branch de produção:
 
-- Framework preset: nenhum;
-- Build command: `exit 0`;
-- Build output directory: `.`;
-- Root directory: raiz padrão do repositório.
+- Framework preset: Eleventy;
+- Build command: `npm run build`;
+- Build output directory: `_site`;
+- Root directory: raiz padrão do repositório;
+- Runtime: Node 22.16.0.
 
-Cada push aceito em `main` deve gerar o deploy de produção; outras branches podem gerar previews. Depois do primeiro deploy, associe o domínio `iaparanegocios.shop` e valide SSL, página 404, canonical, sitemap e formulário. Consulte a [documentação oficial para HTML estático](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/).
-
-O Cloudflare Pages normaliza automaticamente os arquivos `.html` para URLs públicas sem extensão. Não adicione `_redirects` apenas para repetir esse comportamento.
+Cada push aceito em `main` gera o deploy de produção; outras branches podem gerar previews. O Cloudflare Pages normaliza os arquivos `.html` para URLs públicas sem extensão. Não adicione `_redirects` apenas para repetir esse comportamento.
 
 ## Configuração pública
 
 O WhatsApp usado pelo formulário está em `assets/js/main.js`. Dados no JavaScript do navegador são públicos; nunca adicione credenciais ou chaves privadas. O formulário prepara uma mensagem no WhatsApp e ainda não possui backend.
 
-Antes de mudar ou remover páginas, consulte `docs/URL_INVENTORY.md`. Pendências de conteúdo e metadados editoriais estão em `docs/EDITORIAL_DEBT.md`.
+Pendências de conteúdo e metadados editoriais estão em [docs/EDITORIAL_DEBT.md](docs/EDITORIAL_DEBT.md).
