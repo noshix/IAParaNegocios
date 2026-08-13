@@ -1,46 +1,35 @@
 {
-  "desktop": [
-    { "label": "Comece aqui", "url": "/comece-aqui" },
-    { "label": "WhatsApp + IA", "url": "/whatsapp-ia" },
-    { "label": "Automação", "url": "/automacao" },
-    { "label": "Ferramentas", "url": "/ferramentas" },
-    { "label": "IA por negócio", "url": "/ia-para-negocios" }
+  "primary": [
+    { "id": "contents", "label": "Conteúdos", "categoryId": "comece-aqui" },
+    { "id": "business", "label": "IA por negócio", "url": "/ia-para-negocios" },
+    { "id": "services", "label": "Serviços", "url": "/servicos" },
+    { "id": "about", "label": "Sobre", "url": "/sobre" }
   ],
-  "mobile": [
-    { "label": "Comece aqui", "url": "/comece-aqui" },
-    { "label": "WhatsApp + IA", "url": "/whatsapp-ia" },
-    { "label": "IA para Vendas", "url": "/vendas" },
-    { "label": "IA para Marketing", "url": "/marketing" },
-    { "label": "Automação", "url": "/automacao" },
-    { "label": "Ferramentas", "url": "/ferramentas" },
-    { "label": "IA por negócio", "url": "/ia-para-negocios" },
-    { "label": "Serviços", "url": "/servicos" }
+  "topics": [
+    "whatsapp-ia",
+    "automacao",
+    "vendas",
+    "marketing",
+    "ferramentas",
+    "comece-aqui"
   ],
-  "footer": [
-    {
-      "heading": "Aprender",
-      "links": [
-        { "label": "Comece aqui", "url": "/comece-aqui" },
-        { "label": "WhatsApp + IA", "url": "/whatsapp-ia" },
-        { "label": "Automação", "url": "/automacao" },
-        { "label": "Ferramentas", "url": "/ferramentas" }
-      ]
-    },
-    {
-      "heading": "Negócios",
-      "links": [
-        { "label": "IA por negócio", "url": "/ia-para-negocios" },
-        { "label": "Serviços", "url": "/servicos" },
-        { "label": "Sobre", "url": "/sobre" },
-        { "label": "Contato", "url": "/contato" }
-      ]
-    },
-    {
-      "heading": "Legal",
-      "links": [
-        { "label": "Privacidade", "url": "/privacidade" },
-        { "label": "Termos de uso", "url": "/termos" }
-      ]
-    }
+  "cta": {
+    "id": "contact",
+    "label": "Falar conosco",
+    "url": "/contato"
+  },
+  "utility": [
+    { "id": "privacy", "label": "Privacidade", "url": "/privacidade" },
+    { "id": "terms", "label": "Termos", "url": "/termos" }
+  ],
+  "mobileGroups": [
+    { "id": "learn", "heading": "Aprender", "useTopics": true },
+    { "id": "business", "heading": "Por negócio", "primaryIds": ["business"] },
+    { "id": "institutional", "heading": "Institucional e soluções", "primaryIds": ["services", "about"], "includeCta": true }
+  ],
+  "footerGroups": [
+    { "id": "content", "heading": "Conteúdo", "useTopics": true },
+    { "id": "business", "heading": "Negócios", "primaryIds": ["business", "services"], "includeCta": true },
+    { "id": "institutional", "heading": "Institucional", "primaryIds": ["about"], "utilityIds": ["privacy", "terms"] }
   ]
 }

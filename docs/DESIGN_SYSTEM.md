@@ -4,7 +4,7 @@
 
 Editorial de Campo combina clareza jornalística com utilidade para quem administra um negócio. A interface usa fundo levemente quente, superfícies claras, texto tinta, índigo profundo e verde-petróleo funcional. Gradientes, brilhos, glassmorphism, sombras grandes e arredondamento excessivo não fazem parte da direção.
 
-Esta etapa implementa somente fundações e primitivas compartilhadas. Layouts editoriais completos, cards de artigo, header, footer e páginas serão tratados incrementalmente.
+O sistema implementa fundações, primitivas e o shell editorial compartilhado. Layouts completos de home, artigo, categorias e páginas internas continuam incrementais.
 
 ## Tokens de cor
 
@@ -56,3 +56,27 @@ Tokens preparados para artigos futuros: `--prose-width: 70ch`, `--toc-width: 240
 O foco visível usa contorno verde-petróleo de `3px` com offset de `3px`. Controles mantêm alvos de toque adequados; estados não dependem somente de cor. Skip link, labels, mensagens associadas, `aria-live`, teclado e semântica são invariantes.
 
 Transições usam `--motion-fast: 150ms` somente para cor, borda, opacidade e pequenos deslocamentos. `prefers-reduced-motion: reduce` desativa movimentos e rolagem suave.
+
+## Shell editorial
+
+### Marca e header
+
+A marca usa o monograma textual `IA` e o nome em tipografia editorial. O mesmo partial atende header e footer, com variações de contraste por contexto; o favicon permanece independente.
+
+O header não é sticky. A decisão preserva área útil de leitura e evita que as duas linhas ocupem permanentemente o viewport. A primeira linha tem `64px` no layout compacto e `72px` no desktop, com marca, navegação principal e o CTA discreto “Falar conosco”. A navegação principal contém Conteúdos, IA por negócio, Serviços e Sobre.
+
+Em larguras a partir de `1280px`, uma segunda linha sólida apresenta WhatsApp + IA, Automação, Vendas, Marketing, Ferramentas e Comece aqui. Os dados das categorias vêm de `categories.json`; composição e links institucionais vêm de `navigation.json`. Estados ativos usam `aria-current="page"` e uma linha verde-petróleo, sem aparência de botão.
+
+Uma busca futura poderá entrar em `header-actions`, antes do contato, e ganhar uma entrada equivalente no menu mobile. Nenhum controle de busca é renderizado enquanto a funcionalidade não existir.
+
+### Menu mobile
+
+Até `1279px`, o header permanece compacto e a barra temática fica dentro do menu. O botão tem alvo mínimo de `44px`, nome acessível, `aria-expanded` e `aria-controls`. O menu é não modal, participa do fluxo da página e não bloqueia scroll; por isso não usa focus trap. Ele inicia com `hidden`, fecha ao selecionar um link, ao pressionar Escape ou ao entrar no breakpoint desktop, e devolve foco ao botão após Escape.
+
+Os links são agrupados em Aprender, Por negócio e Institucional e soluções. Em `768px`, os grupos usam três colunas; em 320px e 375px, permanecem empilhados.
+
+### Footer
+
+O footer usa fundo tinta sólido, marca, slogan e contato provenientes de `site.json`. Conteúdo, Negócios e Institucional são grupos de navegação definidos por referências em `navigation.json`; URLs e títulos temáticos continuam centralizados em `categories.json`. Em mobile os grupos são empilhados, passam a duas colunas no tablet e a quatro colunas em `1280px`.
+
+Não existem busca, newsletter, acordeões ou controles inoperantes no shell.

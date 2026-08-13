@@ -162,6 +162,72 @@ if (routes) {
   }
 }
 
+if (navigation && routes && categories) {
+  const knownRouteUrls = new Set(routes.map((route) => route.publicUrl).filter(Boolean));
+  const primaryIds = (navigation.primary ?? []).map((item) => item.id);
+  const utilityIds = (navigation.utility ?? []).map((item) => item.id);
+
+  if (!Array.isArray(navigation.primary) || !navigation.primary.length) {
+    errors.push("navigation.json: navegação principal ausente");
+  }
+  if (!Array.isArray(navigation.topics) || !navigation.topics.length) {
+    errors.push("navigation.json: barra temática ausente");
+  }
+  if (!Array.isArray(navigation.mobileGroups) || !navigation.mobileGroups.length) {
+    errors.push("navigation.json: grupos mobile ausentes");
+  }
+  if (!Array.isArray(navigation.footerGroups) || !navigation.footerGroups.length) {
+    errors.push("navigation.json: grupos do footer ausentes");
+  }
+
+  for (const duplicate of findDuplicates(primaryIds)) errors.push(`navigation.json: item principal duplicado (${duplicate})`);
+  for (const duplicate of findDuplicates(utilityIds)) errors.push(`navigation.json: item utilitário duplicado (${duplicate})`);
+  for (const duplicate of findDuplicates(navigation.topics ?? [])) errors.push(`navigation.json: assunto duplicado (${duplicate})`);
+
+  for (const item of navigation.primary ?? []) {
+    if (!item.id || !item.label || (!item.url && !item.categoryId)) {
+      errors.push(`navigation.json: item principal incompleto (${item.id ?? "sem id"})`);
+      continue;
+    }
+    if (item.categoryId && !categories[item.categoryId]) {
+      errors.push(`navigation.json: categoria inexistente no item ${item.id} (${item.categoryId})`);
+      continue;
+    }
+    const itemUrl = item.url ?? categories[item.categoryId].publicUrl;
+    if (!knownRouteUrls.has(itemUrl)) errors.push(`navigation.json: item ${item.id} aponta para rota inexistente (${itemUrl})`);
+  }
+
+  for (const topicId of navigation.topics ?? []) {
+    if (!categories[topicId]) errors.push(`navigation.json: assunto inexistente (${topicId})`);
+  }
+
+  if (!navigation.cta?.id || !navigation.cta?.label || !knownRouteUrls.has(navigation.cta?.url)) {
+    errors.push("navigation.json: CTA de contato ausente ou inválido");
+  }
+
+  for (const item of navigation.utility ?? []) {
+    if (!item.id || !item.label || !knownRouteUrls.has(item.url)) {
+      errors.push(`navigation.json: item utilitário inválido (${item.id ?? "sem id"})`);
+    }
+  }
+
+  for (const group of [...(navigation.mobileGroups ?? []), ...(navigation.footerGroups ?? [])]) {
+    if (!group.id || !group.heading) errors.push("navigation.json: grupo sem id ou heading");
+    for (const duplicate of findDuplicates(group.primaryIds ?? [])) {
+      errors.push(`navigation.json: referência principal duplicada em ${group.id} (${duplicate})`);
+    }
+    for (const duplicate of findDuplicates(group.utilityIds ?? [])) {
+      errors.push(`navigation.json: referência utilitária duplicada em ${group.id} (${duplicate})`);
+    }
+    for (const itemId of group.primaryIds ?? []) {
+      if (!primaryIds.includes(itemId)) errors.push(`navigation.json: referência principal inexistente em ${group.id} (${itemId})`);
+    }
+    for (const itemId of group.utilityIds ?? []) {
+      if (!utilityIds.includes(itemId)) errors.push(`navigation.json: referência utilitária inexistente em ${group.id} (${itemId})`);
+    }
+  }
+}
+
 const segmentIds = (segments ?? []).map((segment) => segment.id);
 const segmentUrls = (segments ?? []).map((segment) => segment.publicUrl);
 for (const duplicate of findDuplicates(segmentIds)) errors.push(`segments.json: segmento duplicado (${duplicate})`);

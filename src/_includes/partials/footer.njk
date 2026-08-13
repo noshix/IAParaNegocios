@@ -1,18 +1,47 @@
+{% set activeTopicId = category %}
+{% if not activeTopicId and categoryPage %}{% set activeTopicId = categoryPage.id %}{% endif %}
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
-      <div>
-        <a class="brand" href="/"><span class="logo-mark" aria-hidden="true">IA</span><span class="brand-footer-text">{{ site.name }}</span></a>
-        <p class="footer-description">{{ site.footerDescription }}</p>
-        <p class="footer-contact"><a href="mailto:{{ site.email }}">{{ site.email }}</a><br><a href="{{ site.whatsapp.url }}" target="_blank" rel="noopener">WhatsApp: {{ site.whatsapp.display }}</a></p>
+      <div class="footer-brand-block">
+        {% set brandContext = "footer" %}
+        {% include "partials/brand.njk" %}
+        <p class="footer-tagline">{{ site.slogan }}</p>
+        <div class="footer-contact">
+          <p class="footer-contact-heading">Contato</p>
+          <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+          <a href="{{ site.whatsapp.url }}" target="_blank" rel="noopener">WhatsApp: {{ site.whatsapp.display }}</a>
+        </div>
       </div>
-      {% for group in navigation.footer %}
-      <div>
-        <p class="footer-heading">{{ group.heading }}</p>
-        {% for item in group.links %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
-      </div>
+
+      {% for group in navigation.footerGroups %}
+        <nav class="footer-group" aria-labelledby="footer-group-{{ group.id }}">
+          <p class="footer-heading" id="footer-group-{{ group.id }}">{{ group.heading }}</p>
+          <div class="footer-links">
+            {% if group.useTopics %}
+              {% for topicId in navigation.topics %}
+                {% set topic = categories[topicId] %}
+                <a href="{{ topic.publicUrl }}"{% if activeTopicId == topicId %} aria-current="page"{% endif %}>{{ topic.name }}</a>
+              {% endfor %}
+            {% endif %}
+            {% for itemId in group.primaryIds or [] %}
+              {% set item = navigation.primary | findById(itemId) %}
+              {% set itemUrl = item.url or categories[item.categoryId].publicUrl %}
+              <a href="{{ itemUrl }}"{% if not activeTopicId and ((itemUrl == publicUrl) or (segment and item.id == "business")) %} aria-current="page"{% endif %}>{{ item.label }}</a>
+            {% endfor %}
+            {% if group.includeCta %}<a href="{{ navigation.cta.url }}"{% if publicUrl == navigation.cta.url %} aria-current="page"{% endif %}>Contato</a>{% endif %}
+            {% for itemId in group.utilityIds or [] %}
+              {% set item = navigation.utility | findById(itemId) %}
+              <a href="{{ item.url }}"{% if publicUrl == item.url %} aria-current="page"{% endif %}>{{ item.label }}</a>
+            {% endfor %}
+          </div>
+        </nav>
       {% endfor %}
     </div>
-    <div class="footer-bottom"><span>© <span data-year></span> {{ site.name }}.</span><span>{{ site.slogan }}</span></div>
+
+    <div class="footer-bottom">
+      <span>© <span data-year></span> {{ site.name }}.</span>
+      <span>{{ site.domain }}</span>
+    </div>
   </div>
 </footer>

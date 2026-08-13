@@ -87,6 +87,129 @@ function normalizeInternalUrl(href, publicUrl) {
   return `${pathname}${resolved.search}${resolved.hash}`;
 }
 
+function elementBlocks(html, tagName) {
+  return [...html.matchAll(new RegExp(`<${tagName}\\b[^>]*>[\\s\\S]*?<\\/${tagName}>`, "gi"))]
+    .map((match) => match[0]);
+}
+
+function navByLabel(html, label) {
+  return elementBlocks(html, "nav").find((block) => {
+    const openingTag = block.match(/<nav\b[^>]*>/i)?.[0] ?? "";
+    return attribute(openingTag, "aria-label") === label;
+  }) ?? "";
+}
+
+function orderedInternalPaths(html, publicUrl) {
+  return (html.match(/<a\b[^>]*>/gi) ?? [])
+    .map((tag) => normalizeInternalUrl(attribute(tag, "href"), publicUrl))
+    .filter(Boolean)
+    .map((url) => url.split(/[?#]/)[0]);
+}
+
+function currentInternalPaths(html, publicUrl) {
+  return [...new Set((html.match(/<a\b[^>]*>/gi) ?? [])
+    .filter((tag) => attribute(tag, "aria-current") === "page")
+    .map((tag) => normalizeInternalUrl(attribute(tag, "href"), publicUrl))
+    .filter(Boolean)
+    .map((url) => url.split(/[?#]/)[0]))];
+}
+
+function navigationItemUrl(item, categories) {
+  return item.url ?? categories[item.categoryId]?.publicUrl ?? null;
+}
+
+function groupPaths(groups, navigation, categories) {
+  const paths = [];
+  for (const group of groups) {
+    if (group.useTopics) {
+      for (const topicId of navigation.topics) paths.push(categories[topicId]?.publicUrl);
+    }
+    for (const itemId of group.primaryIds ?? []) {
+      const item = navigation.primary.find((candidate) => candidate.id === itemId);
+      paths.push(navigationItemUrl(item ?? {}, categories));
+    }
+    if (group.includeCta) paths.push(navigation.cta.url);
+    for (const itemId of group.utilityIds ?? []) {
+      paths.push(navigation.utility.find((candidate) => candidate.id === itemId)?.url);
+    }
+  }
+  return paths.filter(Boolean);
+}
+
+function expectedActivePath(route, categories, navigation, articleCategories) {
+  if (route.publicUrl === "/") return "/";
+  if (route.type === "article") return categories[articleCategories.get(route.publicUrl)]?.publicUrl ?? null;
+  const category = Object.values(categories).find((item) => item.publicUrl === route.publicUrl);
+  if (category) return category.publicUrl;
+  if (route.type === "segment") return "/ia-para-negocios";
+
+  const shellPaths = [
+    ...navigation.primary.map((item) => navigationItemUrl(item, categories)),
+    navigation.cta.url,
+    ...navigation.utility.map((item) => item.url)
+  ];
+  return shellPaths.includes(route.publicUrl) ? route.publicUrl : null;
+}
+
+function validateShell(html, route, publicUrl, categories, navigation, articleCategories) {
+  const headers = elementBlocks(html, "header");
+  const footers = elementBlocks(html, "footer");
+  if (headers.length !== 1) pageError(publicUrl, `quantidade de headers inválida (${headers.length})`);
+  if (footers.length !== 1) pageError(publicUrl, `quantidade de footers inválida (${footers.length})`);
+  const header = headers[0] ?? "";
+  const footer = footers[0] ?? "";
+  const primaryNav = navByLabel(header, "Navegação principal");
+  const topicNav = navByLabel(header, "Assuntos");
+  const mobileNav = navByLabel(header, "Menu móvel");
+
+  if (!primaryNav) pageError(publicUrl, "navegação principal ausente");
+  if (!topicNav) pageError(publicUrl, "navegação temática ausente");
+  if (!mobileNav) pageError(publicUrl, "menu móvel ausente");
+
+  const expectedPrimary = navigation.primary.map((item) => navigationItemUrl(item, categories));
+  const expectedTopics = navigation.topics.map((topicId) => categories[topicId]?.publicUrl);
+  const expectedMobile = groupPaths(navigation.mobileGroups, navigation, categories);
+  const expectedFooter = ["/", ...groupPaths(navigation.footerGroups, navigation, categories)];
+  const contracts = [
+    ["links da navegação principal", expectedPrimary, orderedInternalPaths(primaryNav, publicUrl)],
+    ["links da navegação temática", expectedTopics, orderedInternalPaths(topicNav, publicUrl)],
+    ["links do menu móvel", expectedMobile, orderedInternalPaths(mobileNav, publicUrl)],
+    ["links internos do footer", expectedFooter, orderedInternalPaths(footer, publicUrl)]
+  ];
+  for (const [label, expected, actual] of contracts) {
+    if (JSON.stringify(expected) !== JSON.stringify(actual)) pageError(publicUrl, `${label} divergem dos dados centrais`);
+  }
+
+  const mobileOpeningTag = mobileNav.match(/<nav\b[^>]*>/i)?.[0] ?? "";
+  if (!/\shidden(?:\s|>)/i.test(`${mobileOpeningTag} `)) pageError(publicUrl, "menu móvel não inicia oculto");
+
+  const ids = (html.match(/<[a-z][^>]*\sid=["'][^"']+["'][^>]*>/gi) ?? [])
+    .map((tag) => attribute(tag, "id"));
+  const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
+  if (duplicateIds.length) pageError(publicUrl, `IDs duplicados (${duplicateIds.join(", ")})`);
+
+  const interactiveTags = html.match(/<(?:form|input|button)\b[^>]*>/gi) ?? [];
+  if (interactiveTags.some((tag) => attribute(tag, "type") === "search" || /(?:data-search|newsletter|boletim)/i.test(tag))) {
+    pageError(publicUrl, "controle inoperante de busca ou newsletter presente");
+  }
+
+  const activePath = expectedActivePath(route, categories, navigation, articleCategories);
+  const headerSupportsActivePath = activePath && (
+    activePath === "/"
+    || expectedPrimary.includes(activePath)
+    || expectedTopics.includes(activePath)
+    || navigation.cta.url === activePath
+  );
+  const expectedHeaderCurrent = headerSupportsActivePath ? [activePath] : [];
+  const expectedFooterCurrent = activePath ? [activePath] : [];
+  if (JSON.stringify(currentInternalPaths(header, publicUrl)) !== JSON.stringify(expectedHeaderCurrent)) {
+    pageError(publicUrl, "aria-current do header incorreto");
+  }
+  if (JSON.stringify(currentInternalPaths(footer, publicUrl)) !== JSON.stringify(expectedFooterCurrent)) {
+    pageError(publicUrl, "aria-current do footer incorreto");
+  }
+}
+
 function formDetails(html) {
   const form = html.match(/<form\b[^>]*id=["']contactForm["'][^>]*>([\s\S]*?)<\/form>/i);
   if (!form) return null;
@@ -138,6 +261,9 @@ function validateGlobalAccessibility(html, publicUrl) {
   }
   if (!attribute(mobileNav, "aria-label")) {
     pageError(publicUrl, "navegação móvel acessível ausente");
+  }
+  if (!/\shidden(?:\s|>)/i.test(`${mobileNav} `)) {
+    pageError(publicUrl, "navegação móvel deve iniciar oculta");
   }
 }
 
@@ -243,7 +369,19 @@ async function listHtmlFiles(directory, prefix = "") {
   return files;
 }
 
-const routeData = JSON.parse(await readFile(path.join(root, "src", "_data", "routes.json"), "utf8"));
+const [routeData, categories, navigation] = await Promise.all([
+  readFile(path.join(root, "src", "_data", "routes.json"), "utf8").then(JSON.parse),
+  readFile(path.join(root, "src", "_data", "categories.json"), "utf8").then(JSON.parse),
+  readFile(path.join(root, "src", "_data", "navigation.json"), "utf8").then(JSON.parse)
+]);
+const articleCategories = new Map();
+for (const file of await readdir(path.join(root, "src", "content", "articles"))) {
+  if (!file.endsWith(".md")) continue;
+  const source = await readFile(path.join(root, "src", "content", "articles", file), "utf8");
+  const slug = source.match(/^slug:\s*["']?([^"'\r\n]+)["']?\s*$/m)?.[1]?.trim();
+  const category = source.match(/^category:\s*["']?([^"'\r\n]+)["']?\s*$/m)?.[1]?.trim();
+  if (slug && category) articleCategories.set(`/artigos/${slug}`, category);
+}
 const duplicateRoutes = routeData.map((route) => route.publicUrl).filter(Boolean)
   .filter((route, index, all) => all.indexOf(route) !== index);
 if (duplicateRoutes.length) errors.push(`Rota duplicada (${[...new Set(duplicateRoutes)].join(", ")})`);
@@ -283,6 +421,7 @@ for (const route of routeData) {
   if (route.type === "article" && articleText(html).length < 80) pageError(publicUrl, "corpo editorial do artigo ausente ou muito curto");
 
   validateGlobalAccessibility(html, publicUrl);
+  validateShell(html, route, publicUrl, categories, navigation, articleCategories);
   validateSocialMetadata(html, route, publicUrl);
   validateSchemas(parseJsonLd(html, publicUrl), route, publicUrl, html);
   if (route.publicUrl === "/contato") validateContactForm(html, publicUrl);

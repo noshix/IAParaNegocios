@@ -2,11 +2,12 @@ const WHATSAPP_NUMBER = "5565992535039";
 
 document.addEventListener("DOMContentLoaded", () => {
   const menuButton = document.querySelector("[data-menu]");
-  const mobileNav = document.querySelector(".mobile-nav");
+  const mobileNav = document.querySelector("#menu-movel");
 
   const setMenuOpen = (open) => {
     if (!menuButton || !mobileNav) return;
-    mobileNav.classList.toggle("open", open);
+    mobileNav.hidden = !open;
+    mobileNav.classList.toggle("is-open", open);
     menuButton.setAttribute("aria-expanded", String(open));
     menuButton.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
   };
@@ -26,32 +27,11 @@ document.addEventListener("DOMContentLoaded", () => {
         menuButton.focus();
       }
     });
-  }
 
-  const normalizePublicPath = (pathname) => pathname
-    .replace(/\/index(?:\.html)?$/, "/")
-    .replace(/\.html$/, "");
-  const currentPath = normalizePublicPath(window.location.pathname);
-  const articleSections = {
-    "/artigos/automacoes-para-mei": "/automacao",
-    "/artigos/automatizar-atendimento-whatsapp-ia": "/whatsapp-ia",
-    "/artigos/chatgpt-para-mei": "/comece-aqui",
-    "/artigos/chatgpt-pequena-empresa": "/comece-aqui",
-    "/artigos/melhores-ferramentas-ia-pequenas-empresas": "/ferramentas",
-    "/artigos/prompts-responder-clientes": "/vendas"
-  };
-  const activePath = currentPath.startsWith("/ia-para/")
-    ? "/ia-para-negocios"
-    : articleSections[currentPath] || currentPath;
-
-  document.querySelectorAll(".nav-links a, .mobile-nav a, .footer-grid a").forEach((link) => {
-    if (normalizePublicPath(new URL(link.href, window.location.href).pathname) === activePath) {
-      link.setAttribute("aria-current", "page");
-    }
-  });
-
-  if (currentPath === "/") {
-    document.querySelectorAll(".brand").forEach((link) => link.setAttribute("aria-current", "page"));
+    const desktopMedia = window.matchMedia("(min-width: 1280px)");
+    desktopMedia.addEventListener("change", (event) => {
+      if (event.matches) setMenuOpen(false);
+    });
   }
 
   const form = document.querySelector("#contactForm");

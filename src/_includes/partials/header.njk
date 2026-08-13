@@ -1,15 +1,62 @@
-<header class="site-header">
-  <div class="container nav">
-    <a class="brand" href="/"><span class="logo-mark" aria-hidden="true">IA</span><span>{{ site.name }}</span></a>
-    <nav class="nav-links" aria-label="Principal">
-      {% for item in navigation.desktop %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
-    </nav>
-    <div class="nav-actions">
-      <a class="btn btn-primary" href="/servicos">Automatizar meu negócio</a>
-      <button class="menu-btn" data-menu aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-movel">☰</button>
+{% set activeTopicId = category %}
+{% if not activeTopicId and categoryPage %}{% set activeTopicId = categoryPage.id %}{% endif %}
+<header class="site-header" data-site-header>
+  <div class="header-primary">
+    <div class="container header-primary-inner">
+      {% set brandContext = "header" %}
+      {% include "partials/brand.njk" %}
+
+      <nav class="primary-nav" aria-label="Navegação principal">
+        {% for item in navigation.primary %}
+          {% set itemUrl = item.url or categories[item.categoryId].publicUrl %}
+          <a href="{{ itemUrl }}"{% if not activeTopicId and ((itemUrl == publicUrl) or (segment and item.id == "business")) %} aria-current="page"{% endif %}>{{ item.label }}</a>
+        {% endfor %}
+      </nav>
+
+      <div class="header-actions">
+        <a class="shell-contact-link" href="{{ navigation.cta.url }}"{% if publicUrl == navigation.cta.url %} aria-current="page"{% endif %}>{{ navigation.cta.label }}</a>
+        <button class="menu-btn" type="button" data-menu aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-movel">
+          <span class="menu-label" aria-hidden="true">Menu</span>
+          <span class="menu-icon" aria-hidden="true"><span></span><span></span></span>
+        </button>
+      </div>
     </div>
   </div>
-  <nav class="mobile-nav" id="menu-movel" aria-label="Menu móvel">
-    {% for item in navigation.mobile %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
+
+  <div class="topic-bar">
+    <div class="container">
+      <nav class="topic-nav" aria-label="Assuntos">
+        <div class="topic-nav-track">
+          {% for topicId in navigation.topics %}
+            {% set topic = categories[topicId] %}
+            <a href="{{ topic.publicUrl }}"{% if activeTopicId == topicId %} aria-current="page"{% endif %}>{{ topic.name }}</a>
+          {% endfor %}
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" id="menu-movel" aria-label="Menu móvel" hidden>
+    <div class="container mobile-nav-inner">
+      {% for group in navigation.mobileGroups %}
+        <div class="mobile-nav-group" aria-labelledby="mobile-group-{{ group.id }}">
+          <p class="mobile-nav-heading" id="mobile-group-{{ group.id }}">{{ group.heading }}</p>
+          <div class="mobile-nav-links">
+            {% if group.useTopics %}
+              {% for topicId in navigation.topics %}
+                {% set topic = categories[topicId] %}
+                <a href="{{ topic.publicUrl }}"{% if activeTopicId == topicId %} aria-current="page"{% endif %}>{{ topic.name }}</a>
+              {% endfor %}
+            {% endif %}
+            {% for itemId in group.primaryIds or [] %}
+              {% set item = navigation.primary | findById(itemId) %}
+              {% set itemUrl = item.url or categories[item.categoryId].publicUrl %}
+              <a href="{{ itemUrl }}"{% if not activeTopicId and ((itemUrl == publicUrl) or (segment and item.id == "business")) %} aria-current="page"{% endif %}>{{ item.label }}</a>
+            {% endfor %}
+            {% if group.includeCta %}<a href="{{ navigation.cta.url }}"{% if publicUrl == navigation.cta.url %} aria-current="page"{% endif %}>Contato</a>{% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
   </nav>
 </header>
