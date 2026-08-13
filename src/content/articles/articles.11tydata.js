@@ -64,5 +64,24 @@ export default {
     if (data.status === "legacy-undated" && !Number.isInteger(data.legacyOrder)) {
       throw new Error(`Conteúdo legacy-undated deve declarar legacyOrder em ${data.page.inputPath}`);
     }
+    if (data.image) {
+      if (!data.image.startsWith("/assets/images/articles/") || data.image.includes("..")) {
+        throw new Error(`image deve apontar para /assets/images/articles/ em ${data.page.inputPath}`);
+      }
+      if (data.imageAlt === undefined) {
+        throw new Error(`imageAlt deve declarar intenção editorial em ${data.page.inputPath}`);
+      }
+      if (!data.imageAlt && data.imageDecorative !== true) {
+        throw new Error(`imageAlt vazio exige imageDecorative: true em ${data.page.inputPath}`);
+      }
+      if (data.imageAlt && data.imageDecorative === true) {
+        throw new Error(`Imagem decorativa deve usar imageAlt vazio em ${data.page.inputPath}`);
+      }
+    } else if (data.imageAlt !== undefined || data.imageDecorative !== undefined) {
+      throw new Error(`imageAlt/imageDecorative não podem existir sem image em ${data.page.inputPath}`);
+    }
+    if (data.ogImage && (!data.ogImage.startsWith("/assets/images/og/") || data.ogImage.includes(".."))) {
+      throw new Error(`ogImage deve apontar para /assets/images/og/ em ${data.page.inputPath}`);
+    }
   }
 };

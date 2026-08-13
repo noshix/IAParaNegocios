@@ -58,4 +58,20 @@ O build verifica rotas ausentes ou inesperadas, metadados, canonical, H1, JSON-L
 
 Conteúdo editorial, URLs, SEO, links válidos, schemas, indexabilidade, sitemap, assets e acessibilidade essencial permanecem invariantes. Classes CSS, wrappers e composição visual podem evoluir sem atualizar os HTMLs legados.
 
-Ainda não há busca, CMS, imagens editoriais, pipeline de CSS nem datas editoriais comprovadas. A fundação visual está documentada em `docs/DESIGN_SYSTEM.md`; layouts editoriais completos pertencem às próximas etapas da V2.2.
+Ainda não há busca, CMS, capas editoriais finais, pipeline de CSS nem datas editoriais comprovadas. A fundação visual está documentada em `docs/DESIGN_SYSTEM.md`; layouts editoriais completos pertencem às próximas etapas da V2.2.
+
+## Pipeline de imagens
+
+A V2.2D adiciona `@11ty/eleventy-img` 7.0.0, fixado no lockfile e executado em build time com Node 22.16.0. O HTML Transform oficial processa somente imagens renderizadas pelos templates; não há CDN, API em runtime ou JavaScript de imagem no navegador.
+
+- Fontes editoriais: `src/assets/images/articles/`, `brand/` e `ui/`.
+- Open Graph público: `src/assets/images/og/`, copiado para `_site/assets/images/og/`.
+- Rendições responsivas: `_site/img/`, descartáveis e ignoradas pelo Git junto com todo `_site/`.
+- Contrato de presets: `src/_data/images.json`.
+- Abstração de template: `src/_includes/partials/responsive-image.njk`.
+
+O formato padrão é AVIF + WebP. JPEG não é gerado para cada largura porque ampliaria em 50% a quantidade de rendições; WebP é o fallback do `<img>`, enquanto AVIF é oferecido por `<source>`. Arquivos OG são separados porque crawlers sociais precisam de uma URL direta e do formato/dimensão preparados para `1200×630`.
+
+O cache em memória evita trabalho repetido durante watch/serve e `_site/img/` permite reaproveitamento no segundo build local. O build continua correto quando executado do zero na Cloudflare; nenhum cache externo ou diretório de cache é versionado.
+
+Os campos `image`, `imageAlt`, `imageDecorative` e `ogImage` são opcionais durante a transição. Quando `image` existe, o alt precisa ser informativo ou explicitamente decorativo. Quando `ogImage` existe, ele deve ser raster público `1200×630`, passa a alimentar Open Graph, Twitter Card e Article schema. Os seis artigos continuam válidos sem imagem até a produção das capas documentadas em `docs/EDITORIAL_IMAGES.md`.

@@ -1,3 +1,5 @@
+import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
+
 const articleGlob = "src/content/articles/*.md";
 
 function publishedTimestamp(item) {
@@ -31,7 +33,20 @@ function articles(collectionApi) {
 
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ assets: "assets" });
+  eleventyConfig.addPassthroughCopy({ "src/assets/images/og": "assets/images/og" });
   eleventyConfig.addPassthroughCopy("favicon.svg");
+
+  eleventyConfig.addPlugin(eleventyImageTransformPlugin, {
+    formats: ["avif", "webp"],
+    widths: ["auto"],
+    fixOrientation: true,
+    htmlOptions: {
+      imgAttributes: {
+        loading: "lazy",
+        decoding: "async"
+      }
+    }
+  });
 
   eleventyConfig.addFilter("json", (value) => JSON.stringify(value));
   eleventyConfig.addFilter("findArticle", (items, id) => (

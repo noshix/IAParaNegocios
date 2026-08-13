@@ -1,0 +1,15 @@
+{% macro responsiveImage(src, alt, presetName="card", className="", loading="lazy", priority=false, decorative=false) -%}
+  {% set preset = images.presets[presetName] %}
+  <img
+    src="{{ src }}"
+    alt="{% if decorative %}{% else %}{{ alt }}{% endif %}"
+    class="editorial-image{% if className %} {{ className }}{% endif %}"
+    data-image-preset="{{ presetName }}"
+    data-image-decorative="{{ 'true' if decorative else 'false' }}"
+    eleventy:widths="{{ preset.widths | join(',') }}"
+    eleventy:formats="{{ images.formats | join(',') }}"
+    sizes="{{ preset.sizes }}"
+    loading="{{ 'eager' if priority else loading }}"
+    decoding="async"{% if priority %}
+    fetchpriority="high"{% endif %}>
+{%- endmacro %}

@@ -80,3 +80,21 @@ Os links são agrupados em Aprender, Por negócio e Institucional e soluções. 
 O footer usa fundo tinta sólido, marca, slogan e contato provenientes de `site.json`. Conteúdo, Negócios e Institucional são grupos de navegação definidos por referências em `navigation.json`; URLs e títulos temáticos continuam centralizados em `categories.json`. Em mobile os grupos são empilhados, passam a duas colunas no tablet e a quatro colunas em `1280px`.
 
 Não existem busca, newsletter, acordeões ou controles inoperantes no shell.
+
+## Imagens editoriais
+
+Imagens-fonte ficam em `src/assets/images/` e são processadas no build pelo `@11ty/eleventy-img`. O HTML Transform converte a macro `responsiveImage` em `<picture>` com AVIF e WebP, `srcset`, `sizes` e dimensões intrínsecas. Os originais editoriais não são copiados para o site; arquivos gerados ficam somente em `_site/img/`.
+
+Os presets são centralizados em `src/_data/images.json`:
+
+- `hero`: larguras 640, 960 e 1200; crop `16:9`.
+- `feature`: 480, 720 e 960; crop `3:2`.
+- `card`: 320, 480 e 720; crop `3:2`.
+- `compact`: 240, 360 e 480; crop `4:3`.
+- `articleBody`: 640, 960 e 1200; proporção natural com `contain`.
+
+O atributo `sizes` faz parte de cada preset e deve refletir a largura real do layout. Imagens abaixo da dobra usam `loading="lazy"` e `decoding="async"`. Somente uma candidata real a LCP por página pode usar `fetchpriority="high"`; a macro troca seu loading para eager. A futura home decidirá qual imagem, se alguma, receberá prioridade.
+
+`imageAlt` é conteúdo editorial obrigatório quando `image` existe. Alt vazio só é aceito com `imageDecorative: true`; capas de artigo normalmente são informativas. Não derive alt do filename nem use descrições genéricas. As regras de conceito e produção das seis capas estão em `docs/EDITORIAL_IMAGES.md`.
+
+Open Graph usa o campo opcional `ogImage`, separado da fonte editorial e restrito a um arquivo público `1200×630` em `src/assets/images/og/`. Isso evita publicar uma URL fictícia ou assumir que qualquer recorte de capa funciona em redes sociais.

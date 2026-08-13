@@ -1,7 +1,11 @@
 {% set articleData = article.data %}
 {% set articleCategory = categories[articleData.category] %}
+{% from "partials/responsive-image.njk" import responsiveImage with context %}
 <article class="card article-card">
-  <div class="article-thumb"><span class="mini-tag">{{ articleCategory.name }}</span></div>
+  <div class="article-thumb{% if articleData.image %} article-thumb--image{% endif %}">
+    {% if articleData.image %}{{ responsiveImage(articleData.image, articleData.imageAlt, "card", "article-card-image", "lazy", false, articleData.imageDecorative or false) }}{% endif %}
+    <span class="mini-tag">{{ articleCategory.name }}</span>
+  </div>
   <div class="article-body">
     <div class="meta"><span>Leitura prática</span><span>•</span><span>{{ articleCategory.name }}</span></div>
     {% if articleHeadingLevel == 3 %}<h3>{{ articleData.title }}</h3>{% else %}<h2>{{ articleData.title }}</h2>{% endif %}

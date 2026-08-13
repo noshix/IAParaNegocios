@@ -181,7 +181,7 @@ function validateShell(html, route, publicUrl, categories, navigation, articleCa
   }
 
   const mobileOpeningTag = mobileNav.match(/<nav\b[^>]*>/i)?.[0] ?? "";
-  if (!/\shidden(?:\s|>)/i.test(`${mobileOpeningTag} `)) pageError(publicUrl, "menu móvel não inicia oculto");
+  if (!/\shidden(?:\s|=|>)/i.test(`${mobileOpeningTag} `)) pageError(publicUrl, "menu móvel não inicia oculto");
 
   const ids = (html.match(/<[a-z][^>]*\sid=["'][^"']+["'][^>]*>/gi) ?? [])
     .map((tag) => attribute(tag, "id"));
@@ -233,7 +233,7 @@ function formDetails(html) {
       .map((tag) => attribute(tag, "id"))
       .filter(Boolean),
     liveNotice: attribute(noticeTag, "role") === "status" && attribute(noticeTag, "aria-live") === "polite",
-    fallback: /\shidden(?:\s|>)/i.test(`${fallbackTag} `)
+    fallback: /\shidden(?:\s|=|>)/i.test(`${fallbackTag} `)
   };
 }
 
@@ -262,13 +262,15 @@ function validateGlobalAccessibility(html, publicUrl) {
   if (!attribute(mobileNav, "aria-label")) {
     pageError(publicUrl, "navegação móvel acessível ausente");
   }
-  if (!/\shidden(?:\s|>)/i.test(`${mobileNav} `)) {
+  if (!/\shidden(?:\s|=|>)/i.test(`${mobileNav} `)) {
     pageError(publicUrl, "navegação móvel deve iniciar oculta");
   }
 }
 
-function validateSocialMetadata(html, route, publicUrl) {
+function validateSocialMetadata(html, route, publicUrl, articleMedia) {
   const expectedCanonical = route.publicUrl ? `${siteUrl}${route.publicUrl}` : null;
+  const media = articleMedia.get(route.publicUrl);
+  const expectedImage = media?.ogImage ? `${siteUrl}${media.ogImage}` : null;
   const values = {
     ogType: meta(html, "property", "og:type"),
     ogTitle: meta(html, "property", "og:title"),
@@ -276,15 +278,30 @@ function validateSocialMetadata(html, route, publicUrl) {
     ogUrl: meta(html, "property", "og:url"),
     twitterCard: meta(html, "name", "twitter:card"),
     twitterTitle: meta(html, "name", "twitter:title"),
-    twitterDescription: meta(html, "name", "twitter:description")
+    twitterDescription: meta(html, "name", "twitter:description"),
+    ogImage: meta(html, "property", "og:image"),
+    ogImageAlt: meta(html, "property", "og:image:alt"),
+    twitterImage: meta(html, "name", "twitter:image"),
+    twitterImageAlt: meta(html, "name", "twitter:image:alt")
   };
   for (const key of ["ogType", "ogTitle", "ogDescription", "twitterCard", "twitterTitle", "twitterDescription"]) {
     if (!values[key]) pageError(publicUrl, `${key} ausente`);
   }
   if (values.ogUrl !== expectedCanonical) pageError(publicUrl, `og:url incorreto (${values.ogUrl})`);
+  if (values.ogImage !== expectedImage || values.twitterImage !== expectedImage) {
+    pageError(publicUrl, "imagem social diverge do contrato editorial");
+  }
+  if (expectedImage) {
+    if (values.twitterCard !== "summary_large_image") pageError(publicUrl, "Twitter Card com imagem deve usar summary_large_image");
+    if (values.ogImageAlt !== media.imageAlt || values.twitterImageAlt !== media.imageAlt) {
+      pageError(publicUrl, "alt da imagem social diverge do imageAlt editorial");
+    }
+  } else if (values.twitterCard !== "summary") {
+    pageError(publicUrl, "Twitter Card sem imagem deve usar summary");
+  }
 }
 
-function validateSchemas(schemas, route, publicUrl, html) {
+function validateSchemas(schemas, route, publicUrl, html, articleMedia) {
   const article = schemas.find((schema) => schema["@type"] === "Article");
   const breadcrumbList = schemas.find((schema) => schema["@type"] === "BreadcrumbList");
   const organization = schemas.find((schema) => schema["@type"] === "Organization");
@@ -299,6 +316,10 @@ function validateSchemas(schemas, route, publicUrl, html) {
       if (article.mainEntityOfPage?.["@id"] !== expectedCanonical) pageError(publicUrl, "mainEntityOfPage incorreto");
       if (!article.author?.name || !article.publisher?.name) pageError(publicUrl, "Article schema sem author ou publisher");
       if (article.datePublished || article.dateModified) pageError(publicUrl, "Article schema contém data editorial não documentada");
+      const expectedImage = articleMedia.get(route.publicUrl)?.ogImage;
+      if (article.image !== (expectedImage ? `${siteUrl}${expectedImage}` : undefined)) {
+        pageError(publicUrl, "imagem do Article schema diverge do contrato editorial");
+      }
     }
   } else if (article) {
     pageError(publicUrl, "Article schema presente fora de artigo");
@@ -321,6 +342,56 @@ function validateSchemas(schemas, route, publicUrl, html) {
   } else if (organization) {
     pageError(publicUrl, "Organization schema de página presente fora da home");
   }
+}
+
+function validateResponsiveImages(html, publicUrl, imageConfig) {
+  const pictureBlocks = elementBlocks(html, "picture");
+  const editorialImages = (html.match(/<img\b[^>]*data-image-preset=["'][^"']+["'][^>]*>/gi) ?? []);
+  let priorityCount = 0;
+
+  for (const img of editorialImages) {
+    const presetName = attribute(img, "data-image-preset");
+    const preset = imageConfig.presets?.[presetName];
+    if (!preset) {
+      pageError(publicUrl, `preset de imagem desconhecido (${presetName})`);
+      continue;
+    }
+
+    const alt = attribute(img, "alt");
+    const decorative = attribute(img, "data-image-decorative") === "true";
+    if (alt === null) pageError(publicUrl, "imagem editorial sem alt");
+    if (alt === "" && !decorative) pageError(publicUrl, "alt vazio sem intenção decorativa explícita");
+    if (alt && decorative) pageError(publicUrl, "imagem decorativa possui alt informativo");
+    if (!/^\d+$/.test(attribute(img, "width") ?? "") || !/^\d+$/.test(attribute(img, "height") ?? "")) {
+      pageError(publicUrl, "imagem editorial sem width/height intrínsecos");
+    }
+    if (attribute(img, "sizes") !== preset.sizes) pageError(publicUrl, `sizes incorreto no preset ${presetName}`);
+    if (attribute(img, "decoding") !== "async") pageError(publicUrl, "imagem editorial sem decoding=async");
+
+    const loading = attribute(img, "loading");
+    const priority = attribute(img, "fetchpriority") === "high";
+    if (priority) {
+      priorityCount += 1;
+      if (loading === "lazy") pageError(publicUrl, "imagem prioritária não pode usar lazy loading");
+    } else if (loading !== "lazy") {
+      pageError(publicUrl, "imagem não prioritária deve usar lazy loading");
+    }
+
+    const picture = pictureBlocks.find((block) => block.includes(img));
+    if (imageConfig.formats.length > 1 && !picture) pageError(publicUrl, "imagem multiformato sem elemento picture");
+    const responsiveTags = picture?.match(/<(?:source|img)\b[^>]*>/gi) ?? [img];
+    const srcsets = responsiveTags.map((tag) => attribute(tag, "srcset")).filter(Boolean);
+    if (!srcsets.length) pageError(publicUrl, "imagem responsiva sem srcset");
+    for (const srcset of srcsets) {
+      const entries = srcset.split(",").map((entry) => entry.trim()).filter(Boolean);
+      if (!entries.length || entries.some((entry) => !/^\S+\s+\d+w$/.test(entry))) {
+        pageError(publicUrl, `srcset malformado (${srcset})`);
+      }
+      if (entries.length > 1 && !attribute(img, "sizes")) pageError(publicUrl, "srcset com múltiplas larguras sem sizes");
+    }
+  }
+
+  if (priorityCount > 1) pageError(publicUrl, "mais de uma imagem com fetchpriority=high");
 }
 
 function validateContactForm(html, publicUrl) {
@@ -369,18 +440,24 @@ async function listHtmlFiles(directory, prefix = "") {
   return files;
 }
 
-const [routeData, categories, navigation] = await Promise.all([
+const [routeData, categories, navigation, imageConfig] = await Promise.all([
   readFile(path.join(root, "src", "_data", "routes.json"), "utf8").then(JSON.parse),
   readFile(path.join(root, "src", "_data", "categories.json"), "utf8").then(JSON.parse),
-  readFile(path.join(root, "src", "_data", "navigation.json"), "utf8").then(JSON.parse)
+  readFile(path.join(root, "src", "_data", "navigation.json"), "utf8").then(JSON.parse),
+  readFile(path.join(root, "src", "_data", "images.json"), "utf8").then(JSON.parse)
 ]);
 const articleCategories = new Map();
+const articleMedia = new Map();
 for (const file of await readdir(path.join(root, "src", "content", "articles"))) {
   if (!file.endsWith(".md")) continue;
   const source = await readFile(path.join(root, "src", "content", "articles", file), "utf8");
   const slug = source.match(/^slug:\s*["']?([^"'\r\n]+)["']?\s*$/m)?.[1]?.trim();
   const category = source.match(/^category:\s*["']?([^"'\r\n]+)["']?\s*$/m)?.[1]?.trim();
+  const image = source.match(/^image:\s*["']?([^"'\r\n]+)["']?\s*$/m)?.[1]?.trim();
+  const imageAlt = source.match(/^imageAlt:\s*["']?([^"'\r\n]*)["']?\s*$/m)?.[1]?.trim();
+  const ogImage = source.match(/^ogImage:\s*["']?([^"'\r\n]+)["']?\s*$/m)?.[1]?.trim();
   if (slug && category) articleCategories.set(`/artigos/${slug}`, category);
+  if (slug) articleMedia.set(`/artigos/${slug}`, { image, imageAlt, ogImage });
 }
 const duplicateRoutes = routeData.map((route) => route.publicUrl).filter(Boolean)
   .filter((route, index, all) => all.indexOf(route) !== index);
@@ -420,10 +497,15 @@ for (const route of routeData) {
   }
   if (route.type === "article" && articleText(html).length < 80) pageError(publicUrl, "corpo editorial do artigo ausente ou muito curto");
 
+  if (articleMedia.get(route.publicUrl)?.image && !/<img\b[^>]*data-image-preset=["']hero["']/i.test(html)) {
+    pageError(publicUrl, "imagem editorial declarada não foi gerada no artigo");
+  }
+
   validateGlobalAccessibility(html, publicUrl);
   validateShell(html, route, publicUrl, categories, navigation, articleCategories);
-  validateSocialMetadata(html, route, publicUrl);
-  validateSchemas(parseJsonLd(html, publicUrl), route, publicUrl, html);
+  validateSocialMetadata(html, route, publicUrl, articleMedia);
+  validateSchemas(parseJsonLd(html, publicUrl), route, publicUrl, html, articleMedia);
+  validateResponsiveImages(html, publicUrl, imageConfig);
   if (route.publicUrl === "/contato") validateContactForm(html, publicUrl);
 
   const listedArticleUrls = [];
@@ -454,10 +536,16 @@ for (const route of routeData) {
     pageError(publicUrl, `artigo duplicado na listagem (${duplicate})`);
   }
 
-  for (const tag of html.match(/<(?:link|script|img)\b[^>]*>/gi) ?? []) {
+  for (const tag of html.match(/<(?:link|script|img|source)\b[^>]*>/gi) ?? []) {
     const reference = attribute(tag, "href") ?? attribute(tag, "src");
-    if (reference?.startsWith("/assets/") || reference === "/favicon.svg") assetReferences.add(reference);
+    if (reference?.startsWith("/assets/") || reference?.startsWith("/img/") || reference === "/favicon.svg") assetReferences.add(reference);
+    for (const entry of (attribute(tag, "srcset") ?? "").split(",")) {
+      const srcsetReference = entry.trim().split(/\s+/)[0];
+      if (srcsetReference?.startsWith("/img/")) assetReferences.add(srcsetReference);
+    }
   }
+  const socialImage = meta(html, "property", "og:image");
+  if (socialImage?.startsWith(`${siteUrl}/assets/`)) assetReferences.add(socialImage.slice(siteUrl.length));
 }
 
 const generatedHtml = (await listHtmlFiles(path.join(root, "_site"))).sort();

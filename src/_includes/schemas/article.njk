@@ -16,6 +16,7 @@
     "schemaId": site.url + "/#organization",
     "name": site.name,
     "url": "/"
-  }, true) | safe }}
+  }, true) | safe }}{% if ogImage %},
+  "image": {{ (site.url + ogImage) | json | safe }}{% endif %}
 }
 </script>

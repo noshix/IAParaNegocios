@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+import Image from "@11ty/eleventy-img";
 
 const root = process.cwd();
 const requiredFrontMatter = [
@@ -76,14 +77,35 @@ function visitUrls(value, label) {
   }
 }
 
-const [site, authors, categories, navigation, routes, segments] = await Promise.all([
+const [site, authors, categories, navigation, routes, segments, imageConfig] = await Promise.all([
   readJson("src/_data/site.json"),
   readJson("src/_data/authors.json"),
   readJson("src/_data/categories.json"),
   readJson("src/_data/navigation.json"),
   readJson("src/_data/routes.json"),
-  readJson("src/_data/segments.json")
+  readJson("src/_data/segments.json"),
+  readJson("src/_data/images.json")
 ]);
+
+if (imageConfig) {
+  if (JSON.stringify(imageConfig.formats) !== JSON.stringify(["avif", "webp"])) {
+    errors.push("images.json: formatos devem permanecer AVIF + WebP nesta etapa");
+  }
+  const requiredPresets = ["hero", "feature", "card", "compact", "articleBody"];
+  for (const presetName of requiredPresets) {
+    const preset = imageConfig.presets?.[presetName];
+    if (!preset) {
+      errors.push(`images.json: preset ausente (${presetName})`);
+      continue;
+    }
+    if (!Array.isArray(preset.widths) || preset.widths.length < 2 || preset.widths.some((width) => !Number.isInteger(width) || width < 1)) {
+      errors.push(`images.json: widths inválidas em ${presetName}`);
+    }
+    if (!preset.sizes || !preset.aspectRatio || !["cover", "contain"].includes(preset.fit)) {
+      errors.push(`images.json: contrato incompleto em ${presetName}`);
+    }
+  }
+}
 
 if (site) {
   for (const field of ["name", "url", "domain", "slogan", "email", "whatsapp"]) {
@@ -293,6 +315,10 @@ for (const absoluteFile of markdownFiles) {
   const legacyOrderValue = scalar(fields, "legacyOrder");
   const legacyOrder = Number(legacyOrderValue);
   const listingsValue = scalar(fields, "listings");
+  const image = scalar(fields, "image");
+  const imageAlt = scalar(fields, "imageAlt");
+  const imageDecorative = scalar(fields, "imageDecorative") === "true";
+  const ogImage = scalar(fields, "ogImage");
   let listings = [];
 
   if (listingsValue) {
@@ -314,6 +340,43 @@ for (const absoluteFile of markdownFiles) {
   if (listings.includes(category)) errors.push(`${file}: categoria principal repetida em listings (${category})`);
   if (fields.has("canonical")) errors.push(`${file}: canonical deve ser calculado, não declarado no Markdown`);
   if (slug.includes(".html") || slug.includes("/")) errors.push(`${file}: slug inválido (${slug})`);
+
+  if (image) {
+    if (!image.startsWith("/assets/images/articles/") || image.includes("..")) {
+      errors.push(`${file}: image deve apontar para /assets/images/articles/ (${image})`);
+    }
+    try {
+      await readFile(path.join(root, "src", image.slice(1)));
+    } catch {
+      errors.push(`${file}: image inexistente (${image})`);
+    }
+    if (!fields.has("imageAlt")) errors.push(`${file}: imageAlt deve declarar intenção editorial quando image existir`);
+    if (!imageAlt && !imageDecorative) errors.push(`${file}: imageAlt vazio exige imageDecorative: true`);
+    if (imageAlt && imageDecorative) errors.push(`${file}: imagem decorativa deve usar imageAlt vazio`);
+    if (/^(?:imagem (?:sobre ia|ilustrativa)|ilustra[cç][aã]o)$/i.test(imageAlt)) {
+      errors.push(`${file}: imageAlt genérico (${imageAlt})`);
+    }
+  } else {
+    if (fields.has("imageAlt")) errors.push(`${file}: imageAlt declarado sem image`);
+    if (fields.has("imageDecorative")) errors.push(`${file}: imageDecorative declarado sem image`);
+  }
+
+  if (ogImage) {
+    if (!ogImage.startsWith("/assets/images/og/") || ogImage.includes("..") || !/\.(?:jpe?g|png|webp)$/i.test(ogImage)) {
+      errors.push(`${file}: ogImage deve ser raster público em /assets/images/og/ (${ogImage})`);
+    }
+    const ogSource = path.join(root, "src", ogImage.slice(1));
+    try {
+      const metadata = await Image(ogSource, { statsOnly: true, widths: ["auto"], formats: ["auto"] });
+      const output = Object.values(metadata).flat()[0];
+      if (output?.width !== 1200 || output?.height !== 630) {
+        errors.push(`${file}: ogImage deve possuir 1200x630 (${output?.width ?? "?"}x${output?.height ?? "?"})`);
+      }
+    } catch {
+      errors.push(`${file}: ogImage inexistente ou ilegível (${ogImage})`);
+    }
+    if (!imageAlt || imageDecorative) errors.push(`${file}: ogImage exige imageAlt informativo`);
+  }
 
   const frontMatterBlock = source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
   if (!/^tags:\s*\r?\n(?:\s+-\s+.+\r?\n?)+/m.test(`${frontMatterBlock}\n`)) {
