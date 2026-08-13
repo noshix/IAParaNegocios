@@ -77,21 +77,22 @@ function visitUrls(value, label) {
   }
 }
 
-const [site, authors, categories, navigation, routes, segments, imageConfig] = await Promise.all([
+const [site, authors, categories, navigation, routes, segments, imageConfig, home] = await Promise.all([
   readJson("src/_data/site.json"),
   readJson("src/_data/authors.json"),
   readJson("src/_data/categories.json"),
   readJson("src/_data/navigation.json"),
   readJson("src/_data/routes.json"),
   readJson("src/_data/segments.json"),
-  readJson("src/_data/images.json")
+  readJson("src/_data/images.json"),
+  readJson("src/_data/home.json")
 ]);
 
 if (imageConfig) {
   if (JSON.stringify(imageConfig.formats) !== JSON.stringify(["avif", "webp"])) {
     errors.push("images.json: formatos devem permanecer AVIF + WebP nesta etapa");
   }
-  const requiredPresets = ["hero", "feature", "card", "compact", "articleBody"];
+  const requiredPresets = ["hero", "feature", "homeLead", "card", "compact", "homeCompact", "articleBody"];
   for (const presetName of requiredPresets) {
     const preset = imageConfig.presets?.[presetName];
     if (!preset) {
@@ -119,6 +120,7 @@ if (site) {
 if (navigation) visitUrls(navigation, "navigation.json");
 if (categories) visitUrls(categories, "categories.json");
 if (segments) visitUrls(segments, "segments.json");
+if (home) visitUrls(home, "home.json");
 
 const categoryEntries = Object.entries(categories ?? {});
 const categoryIds = categoryEntries.map(([, category]) => category.id).filter(Boolean);
@@ -401,6 +403,48 @@ for (const absoluteFile of markdownFiles) {
 
 for (const duplicate of findDuplicates(ids)) errors.push(`Conteúdo com id duplicado (${duplicate})`);
 for (const duplicate of findDuplicates(slugs)) errors.push(`Conteúdo com slug duplicado (${duplicate})`);
+
+if (home) {
+  const requiredHomeFields = ["featuredArticleId", "secondaryArticleIds", "practicalArticleIds", "starterArticleIds"];
+  for (const field of requiredHomeFields) {
+    if (home[field] === undefined || home[field] === null || home[field] === "") {
+      errors.push(`home.json: configuração obrigatória ausente (${field})`);
+    }
+  }
+  for (const field of ["secondaryArticleIds", "practicalArticleIds", "starterArticleIds"]) {
+    if (!Array.isArray(home[field]) || !home[field].length) {
+      errors.push(`home.json: ${field} deve ser uma lista não vazia`);
+    }
+  }
+  const expectedSelectionCounts = {
+    secondaryArticleIds: 2,
+    practicalArticleIds: 2,
+    starterArticleIds: 1
+  };
+  for (const [field, count] of Object.entries(expectedSelectionCounts)) {
+    if (Array.isArray(home[field]) && home[field].length !== count) {
+      errors.push(`home.json: ${field} deve selecionar ${count} artigo(s)`);
+    }
+  }
+
+  const selectedIds = [
+    home.featuredArticleId,
+    ...(home.secondaryArticleIds ?? []),
+    ...(home.practicalArticleIds ?? []),
+    ...(home.starterArticleIds ?? [])
+  ].filter(Boolean);
+  for (const duplicate of findDuplicates(selectedIds)) {
+    errors.push(`home.json: artigo repetido na composição editorial (${duplicate})`);
+  }
+  for (const articleId of selectedIds) {
+    if (!articles.some((article) => article.id === articleId)) {
+      errors.push(`home.json: artigo inexistente (${articleId})`);
+    }
+  }
+  if (selectedIds.length !== 6) {
+    errors.push("home.json: a composição atual deve selecionar seis artigos");
+  }
+}
 
 for (const [categoryId] of categoryEntries) {
   const listedArticles = articles.filter((article) => article.category === categoryId || article.listings.includes(categoryId));

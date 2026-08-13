@@ -89,8 +89,10 @@ Os presets são centralizados em `src/_data/images.json`:
 
 - `hero`: larguras 640, 960 e 1280; crop `16:9`; `sizes` acompanha o container editorial de até 1240 px.
 - `feature`: 480, 720 e 960; crop `3:2`.
+- `homeLead`: 480, 720 e 960; crop `3:2` e `sizes` ajustado à coluna principal assimétrica da home.
 - `card`: 320, 480 e 720; crop `3:2`.
 - `compact`: 240, 360 e 480; crop `4:3`.
+- `homeCompact`: 240, 360 e 480; crop `3:2` e largura específica para destaques compactos da home.
 - `articleBody`: 640, 960 e 1200; proporção natural com `contain`.
 
 O atributo `sizes` faz parte de cada preset e deve refletir a largura real do layout. Imagens abaixo da dobra usam `loading="lazy"` e `decoding="async"`. Somente uma candidata real a LCP por página pode usar `fetchpriority="high"`; a macro troca seu loading para eager. A futura home decidirá qual imagem, se alguma, receberá prioridade.

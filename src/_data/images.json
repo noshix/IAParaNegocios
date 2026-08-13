@@ -13,6 +13,12 @@
       "aspectRatio": "3 / 2",
       "fit": "cover"
     },
+    "homeLead": {
+      "widths": [480, 720, 960],
+      "sizes": "(min-width: 1336px) 824px, (min-width: 1024px) calc(67vw - 88px), (min-width: 768px) calc(100vw - 64px), (min-width: 480px) calc(100vw - 40px), calc(100vw - 32px)",
+      "aspectRatio": "3 / 2",
+      "fit": "cover"
+    },
     "card": {
       "widths": [320, 480, 720],
       "sizes": "(min-width: 1280px) 365px, (min-width: 1024px) calc((100vw - 128px) / 3), (min-width: 768px) calc((100vw - 88px) / 2), calc(100vw - 32px)",
@@ -23,6 +29,12 @@
       "widths": [240, 360, 480],
       "sizes": "(min-width: 1024px) 240px, (min-width: 768px) 32vw, 40vw",
       "aspectRatio": "4 / 3",
+      "fit": "cover"
+    },
+    "homeCompact": {
+      "widths": [240, 360, 480],
+      "sizes": "(min-width: 1280px) 180px, (min-width: 1024px) 160px, (min-width: 768px) calc((100vw - 104px) / 2), 104px",
+      "aspectRatio": "3 / 2",
       "fit": "cover"
     },
     "articleBody": {

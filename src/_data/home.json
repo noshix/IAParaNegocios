@@ -1,25 +1,14 @@
 {
-  "articleIds": [
-    "automatizar-atendimento-whatsapp-ia",
+  "featuredArticleId": "automatizar-atendimento-whatsapp-ia",
+  "secondaryArticleIds": [
     "chatgpt-pequena-empresa",
-    "prompts-responder-clientes"
+    "automacoes-para-mei"
   ],
-  "objectives": [
-    { "icon": "💬", "title": "WhatsApp + IA", "description": "Atendimento, respostas, agendamentos e qualificação de contatos.", "publicUrl": "/whatsapp-ia" },
-    { "icon": "📈", "title": "IA para Vendas", "description": "Prospecção, propostas, follow-up e respostas a objeções.", "publicUrl": "/vendas" },
-    { "icon": "📱", "title": "IA para Marketing", "description": "Conteúdo, ideias, anúncios, descrições e calendário editorial.", "publicUrl": "/marketing" },
-    { "icon": "⚡", "title": "Automação", "description": "Conecte ferramentas e elimine etapas manuais repetitivas.", "publicUrl": "/automacao" },
-    { "icon": "🛠️", "title": "Ferramentas de IA", "description": "Comparativos e explicações para escolher sem desperdiçar dinheiro.", "publicUrl": "/ferramentas" },
-    { "icon": "🏪", "title": "IA para seu Negócio", "description": "Exemplos específicos para barbearias, oficinas, clínicas e lojas.", "publicUrl": "/ia-para-negocios" }
+  "practicalArticleIds": [
+    "prompts-responder-clientes",
+    "melhores-ferramentas-ia-pequenas-empresas"
   ],
-  "businesses": [
-    { "icon": "💈", "title": "Barbearias", "publicUrl": "/ia-para/barbearia", "label": "Ver ideias →" },
-    { "icon": "✂️", "title": "Salões", "publicUrl": "/ia-para/salao", "label": "Ver ideias →" },
-    { "icon": "🔧", "title": "Oficinas", "publicUrl": "/ia-para/oficina", "label": "Ver ideias →" },
-    { "icon": "🩺", "title": "Clínicas", "publicUrl": "/ia-para/clinica", "label": "Ver ideias →" },
-    { "icon": "🍽️", "title": "Restaurantes", "publicUrl": "/ia-para/restaurante", "label": "Ver ideias →" },
-    { "icon": "🛍️", "title": "Lojas", "publicUrl": "/ia-para/loja", "label": "Ver ideias →" },
-    { "icon": "🏠", "title": "Imobiliárias", "publicUrl": "/ia-para-negocios", "label": "Em breve →" },
-    { "icon": "🧰", "title": "Prestadores", "publicUrl": "/ia-para-negocios", "label": "Ver possibilidades →" }
+  "starterArticleIds": [
+    "chatgpt-para-mei"
   ]
 }

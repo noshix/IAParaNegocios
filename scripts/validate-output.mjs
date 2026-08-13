@@ -394,6 +394,47 @@ function validateResponsiveImages(html, publicUrl, imageConfig) {
   if (priorityCount > 1) pageError(publicUrl, "mais de uma imagem com fetchpriority=high");
 }
 
+function validateEditorialHome(html, publicUrl, home) {
+  const expectedArticleIds = [
+    home.featuredArticleId,
+    ...home.secondaryArticleIds,
+    ...home.practicalArticleIds,
+    ...home.starterArticleIds
+  ];
+  const articleBlocks = elementBlocks(html, "article")
+    .filter((block) => /\bdata-article-id=/i.test(block));
+  const renderedArticleIds = articleBlocks.map((block) => (
+    attribute(block.match(/<article\b[^>]*>/i)?.[0] ?? "", "data-article-id")
+  ));
+  if (JSON.stringify(renderedArticleIds) !== JSON.stringify(expectedArticleIds)) {
+    pageError(publicUrl, "ordem editorial dos artigos diverge de home.json");
+  }
+  if (new Set(renderedArticleIds).size !== renderedArticleIds.length) {
+    pageError(publicUrl, "artigo repetido na composição editorial");
+  }
+
+  const priorityImages = html.match(/<img\b[^>]*fetchpriority=["']high["'][^>]*>/gi) ?? [];
+  if (priorityImages.length !== 1) {
+    pageError(publicUrl, `home deve possuir exatamente uma imagem prioritária (${priorityImages.length})`);
+  }
+  const featuredBlock = articleBlocks.find((block) => (
+    attribute(block.match(/<article\b[^>]*>/i)?.[0] ?? "", "data-article-id") === home.featuredArticleId
+  ));
+  if (!featuredBlock || !/fetchpriority=["']high["']/i.test(featuredBlock)) {
+    pageError(publicUrl, "imagem prioritária não pertence ao destaque principal");
+  }
+  if (!/\bdata-article-variant=["']feature["']/i.test(featuredBlock ?? "")) {
+    pageError(publicUrl, "destaque principal não usa a variante feature");
+  }
+
+  const segmentLinks = (html.match(/<a\b[^>]*>/gi) ?? [])
+    .map((tag) => attribute(tag, "href"))
+    .filter((href) => href?.startsWith("/ia-para/"));
+  if (segmentLinks.length !== 6 || new Set(segmentLinks).size !== 6) {
+    pageError(publicUrl, "home deve listar exatamente os seis segmentos reais");
+  }
+}
+
 function validateContactForm(html, publicUrl) {
   const form = formDetails(html);
   if (!form) {
@@ -440,11 +481,12 @@ async function listHtmlFiles(directory, prefix = "") {
   return files;
 }
 
-const [routeData, categories, navigation, imageConfig] = await Promise.all([
+const [routeData, categories, navigation, imageConfig, home] = await Promise.all([
   readFile(path.join(root, "src", "_data", "routes.json"), "utf8").then(JSON.parse),
   readFile(path.join(root, "src", "_data", "categories.json"), "utf8").then(JSON.parse),
   readFile(path.join(root, "src", "_data", "navigation.json"), "utf8").then(JSON.parse),
-  readFile(path.join(root, "src", "_data", "images.json"), "utf8").then(JSON.parse)
+  readFile(path.join(root, "src", "_data", "images.json"), "utf8").then(JSON.parse),
+  readFile(path.join(root, "src", "_data", "home.json"), "utf8").then(JSON.parse)
 ]);
 const articleCategories = new Map();
 const articleMedia = new Map();
@@ -492,7 +534,7 @@ for (const route of routeData) {
   if (!meta(html, "name", "description")) pageError(publicUrl, "description ausente");
   if (meta(html, "name", "robots") !== expectedRobots) pageError(publicUrl, "robots divergente do contrato");
   if (!editorialText) pageError(publicUrl, "conteúdo principal vazio");
-  if (contentFingerprint(mainText(legacy)) !== contentFingerprint(editorialText)) {
+  if (route.type !== "home" && contentFingerprint(mainText(legacy)) !== contentFingerprint(editorialText)) {
     pageError(publicUrl, "conteúdo editorial diverge da referência legada");
   }
   if (route.type === "article" && articleText(html).length < 80) pageError(publicUrl, "corpo editorial do artigo ausente ou muito curto");
@@ -506,6 +548,7 @@ for (const route of routeData) {
   validateSocialMetadata(html, route, publicUrl, articleMedia);
   validateSchemas(parseJsonLd(html, publicUrl), route, publicUrl, html, articleMedia);
   validateResponsiveImages(html, publicUrl, imageConfig);
+  if (route.type === "home") validateEditorialHome(html, publicUrl, home);
   if (route.publicUrl === "/contato") validateContactForm(html, publicUrl);
 
   const listedArticleUrls = [];

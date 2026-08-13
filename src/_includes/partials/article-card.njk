@@ -1,15 +1,21 @@
 {% set articleData = article.data %}
 {% set articleCategory = categories[articleData.category] %}
+{% set cardVariant = articleCardVariant if articleCardVariant else "standard" %}
+{% set imagePreset = articleImagePreset if articleImagePreset else ("feature" if cardVariant == "feature" else ("homeCompact" if cardVariant == "compact" else "card")) %}
 {% from "partials/responsive-image.njk" import responsiveImage with context %}
-<article class="card article-card">
+<article class="card article-card article-card--{{ cardVariant }}" data-article-id="{{ articleData.id }}" data-article-variant="{{ cardVariant }}">
   <div class="article-thumb{% if articleData.image %} article-thumb--image{% endif %}">
-    {% if articleData.image %}{{ responsiveImage(articleData.image, articleData.imageAlt, "card", "article-card-image", "lazy", false, articleData.imageDecorative or false) }}{% endif %}
+    {% if articleData.image %}{{ responsiveImage(articleData.image, articleData.imageAlt, imagePreset, "article-card-image", "lazy", articleImagePriority or false, articleData.imageDecorative or false) }}{% endif %}
     <span class="mini-tag">{{ articleCategory.name }}</span>
   </div>
   <div class="article-body">
-    <div class="meta"><span>Leitura prática</span><span>•</span><span>{{ articleCategory.name }}</span></div>
-    {% if articleHeadingLevel == 3 %}<h3>{{ articleData.title }}</h3>{% else %}<h2>{{ articleData.title }}</h2>{% endif %}
+    <div class="meta"><span>Leitura prática</span><span aria-hidden="true">•</span><span>{{ articleCategory.name }}</span></div>
+    {% if cardVariant == "standard" %}
+      {% if articleHeadingLevel == 3 %}<h3>{{ articleData.title }}</h3>{% else %}<h2>{{ articleData.title }}</h2>{% endif %}
+    {% else %}
+      {% if articleHeadingLevel == 1 %}<h1><a class="article-title-link" href="{{ articleData.publicUrl }}">{{ articleData.title }}</a></h1>{% elif articleHeadingLevel == 3 %}<h3><a class="article-title-link" href="{{ articleData.publicUrl }}">{{ articleData.title }}</a></h3>{% else %}<h2><a class="article-title-link" href="{{ articleData.publicUrl }}">{{ articleData.title }}</a></h2>{% endif %}
+    {% endif %}
     <p>{{ articleData.excerpt }}</p>
-    <a class="card-link" href="{{ articleData.publicUrl }}">Ler artigo →</a>
+    <a class="card-link" href="{{ articleData.publicUrl }}">Ler artigo <span aria-hidden="true">→</span></a>
   </div>
 </article>
