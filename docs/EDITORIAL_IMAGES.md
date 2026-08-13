@@ -35,7 +35,7 @@ Fontes editoriais ficam em `src/assets/images/articles/`. Produza cada capa em a
 - **Composição:** close editorial de cima; blocos de conversa legíveis como formas, sem texto real ou marcas.
 - **Evitar:** balões lotados, frases geradas dentro da imagem, teclados futuristas e dedos deformados.
 - **Proporção:** capa `3:2`; celular inteiro dentro da área segura.
-- **Alt proposto:** “Pessoa revisando mensagens de clientes no celular ao lado de anotações.”
+- **Alt final:** “Pessoa preparando respostas para clientes no notebook enquanto faz anotações.”
 - **OG:** ampliar o fundo ao redor do celular para suportar `1200×630` sem cortar as mãos.
 
 ### `melhores-ferramentas-ia-pequenas-empresas`
@@ -65,7 +65,7 @@ Fontes editoriais ficam em `src/assets/images/articles/`. Produza cada capa em a
 - **Composição:** fluxo da esquerda para a direita com quatro etapas e objetos reais; grafismos editoriais mínimos podem indicar conexão.
 - **Evitar:** diagrama técnico complexo, esteira industrial, engrenagens, circuitos e dezenas de setas.
 - **Proporção:** capa `3:2`; fluxo completo dentro da área segura.
-- **Alt proposto:** “Agenda, formulário, planilha e celular organizados como etapas de uma automação.”
+- **Alt final:** “Profissional organizando pedidos no celular e em um caderno sobre o balcão.”
 - **OG:** condensar as quatro etapas no centro do quadro `1200×630`, mantendo leitura imediata.
 
 ## Checklist de produção

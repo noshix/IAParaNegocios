@@ -6,6 +6,9 @@ description: Ideias para reduzir tarefas repetitivas com formulários, agenda, m
 slug: automacoes-para-mei
 category: automacao
 author: ia-para-negocios
+image: /assets/images/articles/automacoes-para-mei.png
+imageAlt: "Profissional organizando pedidos no celular e em um caderno sobre o balcão."
+ogImage: /assets/images/og/automacoes-para-mei-og.png
 status: legacy-undated
 tags:
   - automacao

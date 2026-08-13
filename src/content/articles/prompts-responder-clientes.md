@@ -6,6 +6,9 @@ description: Prompts prontos para responder dúvidas, objeções, atrasos e pedi
 slug: prompts-responder-clientes
 category: vendas
 author: ia-para-negocios
+image: /assets/images/articles/prompts-responder-clientes.png
+imageAlt: "Pessoa preparando respostas para clientes no notebook enquanto faz anotações."
+ogImage: /assets/images/og/prompts-responder-clientes-og.png
 status: legacy-undated
 tags:
   - chatgpt

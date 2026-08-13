@@ -7,6 +7,9 @@ description: Um ponto de partida simples para usar IA na rotina de quem trabalha
 slug: chatgpt-para-mei
 category: comece-aqui
 author: ia-para-negocios
+image: /assets/images/articles/chatgpt-para-mei.png
+imageAlt: "Profissional autônomo usando notebook e celular em uma mesa de trabalho compacta."
+ogImage: /assets/images/og/chatgpt-para-mei-og.png
 status: legacy-undated
 tags:
   - chatgpt

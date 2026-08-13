@@ -6,6 +6,9 @@ description: Um guia prático para entender fluxos, chatbots e inteligência art
 slug: automatizar-atendimento-whatsapp-ia
 category: whatsapp-ia
 author: ia-para-negocios
+image: /assets/images/articles/automatizar-atendimento-whatsapp-ia.png
+imageAlt: "Celular com conversa de atendimento ao lado do balcão de um pequeno negócio."
+ogImage: /assets/images/og/automatizar-atendimento-whatsapp-ia-og.png
 status: legacy-undated
 tags:
   - whatsapp

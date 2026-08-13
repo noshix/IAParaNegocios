@@ -87,7 +87,7 @@ Imagens-fonte ficam em `src/assets/images/` e são processadas no build pelo `@1
 
 Os presets são centralizados em `src/_data/images.json`:
 
-- `hero`: larguras 640, 960 e 1200; crop `16:9`.
+- `hero`: larguras 640, 960 e 1280; crop `16:9`; `sizes` acompanha o container editorial de até 1240 px.
 - `feature`: 480, 720 e 960; crop `3:2`.
 - `card`: 320, 480 e 720; crop `3:2`.
 - `compact`: 240, 360 e 480; crop `4:3`.

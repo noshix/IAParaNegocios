@@ -6,6 +6,9 @@ description: Aplicações simples em atendimento, vendas, conteúdo, organizaç�
 slug: chatgpt-pequena-empresa
 category: comece-aqui
 author: ia-para-negocios
+image: /assets/images/articles/chatgpt-pequena-empresa.png
+imageAlt: "Dona de pequeno comércio organizando tarefas no notebook sobre o balcão."
+ogImage: /assets/images/og/chatgpt-pequena-empresa-og.png
 status: legacy-undated
 tags:
   - chatgpt

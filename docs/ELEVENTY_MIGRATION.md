@@ -74,4 +74,4 @@ O formato padrão é AVIF + WebP. JPEG não é gerado para cada largura porque a
 
 O cache em memória evita trabalho repetido durante watch/serve e `_site/img/` permite reaproveitamento no segundo build local. O build continua correto quando executado do zero na Cloudflare; nenhum cache externo ou diretório de cache é versionado.
 
-Os campos `image`, `imageAlt`, `imageDecorative` e `ogImage` são opcionais durante a transição. Quando `image` existe, o alt precisa ser informativo ou explicitamente decorativo. Quando `ogImage` existe, ele deve ser raster público `1200×630`, passa a alimentar Open Graph, Twitter Card e Article schema. Os seis artigos continuam válidos sem imagem até a produção das capas documentadas em `docs/EDITORIAL_IMAGES.md`.
+Os campos `image`, `imageAlt`, `imageDecorative` e `ogImage` permanecem opcionais para conteúdos futuros. Quando `image` existe, o alt precisa ser informativo ou explicitamente decorativo. Quando `ogImage` existe, ele deve ser raster público `1200×630`, passa a alimentar Open Graph, Twitter Card e Article schema. Os seis artigos legados receberam suas capas e versões sociais na V2.2D.1, seguindo `docs/EDITORIAL_IMAGES.md`.

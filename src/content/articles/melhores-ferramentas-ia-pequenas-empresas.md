@@ -6,6 +6,9 @@ description: Como escolher ferramentas úteis sem montar uma pilha cara e compli
 slug: melhores-ferramentas-ia-pequenas-empresas
 category: ferramentas
 author: ia-para-negocios
+image: /assets/images/articles/melhores-ferramentas-ia-pequenas-empresas.png
+imageAlt: "Notebook, celular e agenda organizados para comparar ferramentas de trabalho."
+ogImage: /assets/images/og/melhores-ferramentas-ia-pequenas-empresas-og.png
 status: legacy-undated
 tags:
   - ferramentas-de-ia
